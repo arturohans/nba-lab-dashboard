@@ -377,6 +377,7 @@
     /* Frosted Glass Content Fill (Light, Night & Xmas Modes) */
     #controls-bar-section,
     #mobile-filter-summary-bar,
+    #view-home .home-glass-card,
     #duty-grid article,
     #view-matrix > div.bg-white,
     #meeting-rules-grid > div,
@@ -404,6 +405,7 @@
     }
     html.dark #controls-bar-section,
     html.dark #mobile-filter-summary-bar,
+    html.dark #view-home .home-glass-card,
     html.dark #duty-grid article,
     html.dark #view-matrix > div.bg-white,
     html.dark #meeting-rules-grid > div,
@@ -656,6 +658,7 @@
       text-shadow: 0 0 12px rgba(250, 204, 21, 0.28);
     }
     html.xmas #controls-bar-section,
+    html.xmas #view-home .home-glass-card,
     html.xmas .bg-white {
       background: linear-gradient(165deg, rgba(18, 42, 36, 0.76) 0%, rgba(13, 30, 28, 0.80) 100%) !important;
       backdrop-filter: blur(16px) saturate(150%);
@@ -1200,6 +1203,7 @@
     /* Temporarily suspend expensive backdrop-filter repaints during theme switch for 120fps smoothness */
     html.is-theme-switching #controls-bar-section,
     html.is-theme-switching #mobile-filter-summary-bar,
+    html.is-theme-switching #view-home .home-glass-card,
     html.is-theme-switching #duty-grid article,
     html.is-theme-switching #view-matrix > div.bg-white,
     html.is-theme-switching #meeting-rules-grid > div,
@@ -1667,8 +1671,13 @@
 
       <!-- Desktop Navigation Tabs -->
       <nav class="hidden sm:flex gap-1 overflow-x-auto no-scrollbar -mb-px pt-1" aria-label="Dashboard sections">
-        <button data-tab="roster" class="tab-btn active whitespace-nowrap px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-teal-700 text-teal-800 transition flex items-center gap-1.5 sm:gap-2">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 0 002 2h2a2 2 0 002-2M9 5a2 0 012-2h2a2 0 012 2m-6 9l2 2 4-4"/></svg>
+        <button data-tab="home" class="tab-btn active whitespace-nowrap px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-teal-700 text-teal-800 transition flex items-center gap-1.5 sm:gap-2">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span id="nav-home">Home</span>
+          <span data-edit-nav="home" title="Edit tab label" class="hidden nav-edit-pencil text-[11px] opacity-70 hover:opacity-100 px-1 py-0.5 rounded hover:bg-slate-200/70">✎</span>
+        </button>
+        <button data-tab="roster" class="tab-btn whitespace-nowrap px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300 transition flex items-center gap-1.5 sm:gap-2">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 0 012 2m-6 9l2 2 4-4"/></svg>
           <span id="nav-roster">Duties</span>
           <span data-edit-nav="roster" title="Edit tab label" class="hidden nav-edit-pencil text-[11px] opacity-70 hover:opacity-100 px-1 py-0.5 rounded hover:bg-slate-200/70">✎</span>
         </button>
@@ -1701,7 +1710,7 @@
     <div id="mobile-filter-summary-bar" class="sm:hidden flex items-center justify-between gap-2.5 bg-white rounded-2xl border border-slate-200 shadow-xs px-3.5 py-2.5 min-w-0">
       <div class="min-w-0 flex-1">
         <div id="mobile-summary-section" class="text-xs font-extrabold text-slate-900 break-words">
-          Duties
+          Home
         </div>
         <div id="mobile-summary-week" class="text-[11px] font-semibold text-teal-800 break-words mt-0.5">
           <!-- Populated dynamically -->
@@ -1722,13 +1731,12 @@
     <!-- Mobile Backdrop for Floating Liquid Glass Sheets -->
     <div id="mobile-controls-backdrop" class="hidden fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs sm:hidden transition-opacity touch-none"></div>
 
-    <!-- Top Control Bar -->
-    <section id="controls-bar-section" class="hidden sm:block fixed inset-x-3 bottom-24 z-50 sm:static sm:inset-auto sm:z-30 liquid-glass-sheet sm:bg-white rounded-3xl sm:rounded-2xl border border-slate-200 shadow-2xl sm:shadow-sm p-4 sm:p-5 space-y-3.5 sm:space-y-4 max-h-[82vh] overflow-y-auto overscroll-contain sm:max-h-none sm:overflow-visible animate-fade">
+    <!-- Top Control Bar (Shown on Duties & Directory tabs, or via Mobile Filter sheet) -->
+    <section id="controls-bar-section" class="hidden fixed inset-x-3 bottom-24 z-50 sm:static sm:inset-auto sm:z-30 liquid-glass-sheet sm:bg-white rounded-3xl sm:rounded-2xl border border-slate-200 shadow-2xl sm:shadow-sm p-4 sm:p-5 space-y-3.5 sm:space-y-4 max-h-[82vh] overflow-y-auto overscroll-contain sm:max-h-none sm:overflow-visible animate-fade">
       <!-- Mobile Sheet Header -->
-      <div class="flex sm:hidden items-center justify-between pb-2.5 border-b border-slate-200/70">
+      <div class="sm:hidden flex items-center justify-between pb-2 border-b border-slate-200/70">
         <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
-          <h2 id="lbl-mobile-sheet-title" class="text-sm font-bold text-slate-900">Week & Duty Filter</h2>
+          <span id="lbl-mobile-sheet-title" class="text-sm font-extrabold text-slate-900">Week & Duty Filters</span>
         </div>
         <button id="btn-close-mobile-filters" type="button" class="w-7 h-7 flex items-center justify-center rounded-full bg-slate-200/70 hover:bg-slate-200 text-sm font-bold text-slate-700">
           &times;
@@ -1817,14 +1825,24 @@
       <div class="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200/70 mb-1">
         <span id="lbl-mobile-nav-menu-title">Switch Section</span>
       </div>
-      <div class="mob-tab-btn active w-full flex items-center justify-between gap-2 px-3.5 py-3 rounded-2xl text-sm font-bold bg-teal-50/90 text-teal-900 border border-teal-200 transition cursor-pointer" data-tab="roster">
+      <div class="mob-tab-btn active w-full flex items-center justify-between gap-2 px-3.5 py-3 rounded-2xl text-sm font-bold bg-teal-50/90 text-teal-900 border border-teal-200 transition cursor-pointer" data-tab="home">
         <span class="flex items-center gap-2.5 min-w-0 flex-1">
-          <svg class="w-4 h-4 shrink-0 text-teal-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 0 002 2h2a2 2 0 002-2M9 5a2 0 012-2h2a2 0 012 2m-6 9l2 2 4-4"/></svg>
+          <svg class="w-4 h-4 shrink-0 text-teal-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span id="mob-menu-home" class="truncate">Home</span>
+        </span>
+        <span class="flex items-center gap-1.5 shrink-0">
+          <button type="button" data-edit-nav="home" class="hidden nav-edit-pencil px-1.5 py-0.5 rounded-md bg-white/80 border border-slate-200 text-xs text-slate-700">✎</button>
+          <span class="mob-tab-check text-teal-700 font-extrabold">&#10003;</span>
+        </span>
+      </div>
+      <div class="mob-tab-btn w-full flex items-center justify-between gap-2 px-3.5 py-3 rounded-2xl text-sm font-semibold text-slate-700 hover:bg-white/60 border border-transparent transition cursor-pointer" data-tab="roster">
+        <span class="flex items-center gap-2.5 min-w-0 flex-1">
+          <svg class="w-4 h-4 shrink-0 text-slate-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
           <span id="mob-menu-roster" class="truncate">Duties</span>
         </span>
         <span class="flex items-center gap-1.5 shrink-0">
           <button type="button" data-edit-nav="roster" class="hidden nav-edit-pencil px-1.5 py-0.5 rounded-md bg-white/80 border border-slate-200 text-xs text-slate-700">✎</button>
-          <span class="mob-tab-check text-teal-700 font-extrabold">&#10003;</span>
+          <span class="mob-tab-check hidden text-teal-700 font-extrabold">&#10003;</span>
         </span>
       </div>
       <div class="mob-tab-btn w-full flex items-center justify-between gap-2 px-3.5 py-3 rounded-2xl text-sm font-semibold text-slate-700 hover:bg-white/60 border border-transparent transition cursor-pointer" data-tab="matrix">
@@ -1859,17 +1877,22 @@
       </div>
     </div>
 
+    <!-- VIEW 0: CALM HOME OVERVIEW -->
+    <section id="view-home" class="space-y-5 sm:space-y-6 animate-fade">
+      <!-- Populated dynamically by renderHomeView() -->
+    </section>
+
     <!-- VIEW 1: WEEKLY DUTY ROSTER -->
-    <section id="view-roster" class="space-y-4 sm:space-y-5 animate-fade">
-      <!-- KPI & Action Strip -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
-        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" id="kpi-strip">
+    <section id="view-roster" class="hidden space-y-4 sm:space-y-5 animate-fade">
+      <!-- Roster Top Action & KPI Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div id="kpi-strip" class="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <!-- Populated dynamically -->
         </div>
         <div id="roster-action-bar" class="grid grid-cols-2 sm:flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
           <button id="btn-open-swap" type="button" class="col-span-2 sm:col-span-1 px-3 sm:px-3.5 py-2 sm:py-1.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-[11px] sm:text-xs font-bold text-amber-900 transition text-center flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
             <span>&#8644;</span>
-            <span id="lbl-swap-btn">Swap Duties</span>
+            <span id="lbl-swap-btn">Swap Duty / Meeting</span>
           </button>
           <button id="btn-toggle-all-names" type="button" class="px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[11px] sm:text-xs font-semibold text-slate-700 transition text-center cursor-pointer truncate">
             Show Names
@@ -2008,7 +2031,7 @@
     <div class="dock-expanded-layer">
       <button id="btn-mobile-nav-fab" type="button" class="liquid-glass-pill flex-1 h-full px-3 rounded-full flex items-center justify-center gap-1.5 text-xs font-extrabold cursor-pointer min-w-0">
         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
-        <span id="lbl-mobile-nav-fab" class="truncate">Duties</span>
+        <span id="lbl-mobile-nav-fab" class="truncate">Home</span>
       </button>
       <button id="btn-mobile-filter-fab" type="button" class="liquid-glass-pill flex-1 h-full px-3 rounded-full flex items-center justify-center gap-1.5 text-xs font-extrabold cursor-pointer min-w-0">
         <span id="mobile-fab-dot" class="hidden w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
@@ -2715,7 +2738,7 @@
         hdrTitle: 'NBA Lab • Operations & Duty Dashboard',
         hdrSubtitle: 'Nanobiomaterials Applications Laboratory • Weekly Duty & Meeting Schedules',
         hdrPi: 'Principal Investigator: Prof. Hung-Wei Yang (楊閎蔚)',
-        navRoster: 'Duties', navMatrix: 'NBA Lab Members & Directory', navMeetings: 'Lab Meetings (115-1)', navMonthly: 'Timetable',
+        navHome: 'Home', navRoster: 'Duties', navMatrix: 'NBA Lab Members & Directory', navMeetings: 'Lab Meetings (115-1)', navMonthly: 'Timetable',
         prevWeek: 'Prev Week', todayWeek: 'Current Week', nextWeek: 'Next Week', findMyDuty: 'Find My Duty:',
         resetWeek: 'Reset Week Status', expandAll: 'Expand All Specs', collapseAll: 'Collapse All Specs',
         showNames: 'Show Names', hideNames: 'Hide Names',
@@ -2736,7 +2759,7 @@
         hdrTitle: 'NBA Lab • 實驗室值日與會議管理看板',
         hdrSubtitle: '奈米生醫材料應用實驗室 • 每週值日生輪值與專題報告系統',
         hdrPi: '指導教授：楊閎蔚 教授 (Prof. Hung-Wei Yang)',
-        navRoster: '值日工作', navMatrix: 'NBA Lab 成員與輪值名冊', navMeetings: '實驗室會議與書報 (115-1)', navMonthly: '時刻表',
+        navHome: '首頁總覽', navRoster: '值日工作', navMatrix: 'NBA Lab 成員與輪值名冊', navMeetings: '實驗室會議與書報 (115-1)', navMonthly: '時刻表',
         prevWeek: '上一週', todayWeek: '本週基準', nextWeek: '下一週', findMyDuty: '查詢個人值日：',
         resetWeek: '重設本週狀態', expandAll: '展開全部細項', collapseAll: '收合全部細項',
         showNames: '展開全部人員', hideNames: '收合全部人員',
@@ -2998,9 +3021,9 @@
       darkMode: safeGetStorage('nba_lab_dark_mode', 'false') === 'true',
       xmasMusicMuted: safeGetStorage('nba_lab_xmas_muted', 'false') === 'true',
       isAdmin: !forceMemberMode && safeGetStorage('nba_lab_is_admin', 'false', true) === 'true',
-      activeTab: 'roster',
+      activeTab: 'home',
       selectedDate: getInitialSelectedWeek(),
-      selectedMember: 'ALL',
+      selectedMember: safeGetStorage('nba_lab_saved_member', 'ALL'),
       selectedDuty: 'ALL',
       mobileFiltersOpen: false,
       mobileNavOpen: false,
@@ -3034,6 +3057,7 @@
     function getNavLabel(tabKey, lang = state.lang) {
       const t = I18N[lang];
       const defaultMap = {
+        home: t.navHome,
         roster: t.navRoster,
         matrix: t.navMatrix,
         meetings: t.navMeetings,
@@ -3711,11 +3735,13 @@
       document.getElementById('hdr-pi').textContent = t.hdrPi;
 
       const resolvedNavLabels = {
+        home: getNavLabel('home'),
         roster: getNavLabel('roster'),
         matrix: getNavLabel('matrix'),
         meetings: getNavLabel('meetings'),
         monthly: getNavLabel('monthly')
       };
+      document.getElementById('nav-home').textContent = resolvedNavLabels.home;
       document.getElementById('nav-roster').textContent = resolvedNavLabels.roster;
       document.getElementById('nav-matrix').textContent = resolvedNavLabels.matrix;
       document.getElementById('nav-meetings').textContent = resolvedNavLabels.meetings;
@@ -3739,11 +3765,19 @@
       });
       const mobNavFabLbl = document.getElementById('lbl-mobile-nav-fab');
       if (mobNavFabLbl) {
-        mobNavFabLbl.textContent = fullNavMap[state.activeTab] || resolvedNavLabels.roster;
+        mobNavFabLbl.textContent = fullNavMap[state.activeTab] || resolvedNavLabels.home;
       }
       const mobSectionSummary = document.getElementById('mobile-summary-section');
       if (mobSectionSummary) {
-        mobSectionSummary.textContent = fullNavMap[state.activeTab] || resolvedNavLabels.roster;
+        mobSectionSummary.textContent = fullNavMap[state.activeTab] || resolvedNavLabels.home;
+      }
+
+      // Show top filter bar on desktop only for Duties & Directory tabs so Home/Meetings/Timetable stay uncluttered
+      const controlsBarEl = document.getElementById('controls-bar-section');
+      if (controlsBarEl) {
+        const showDesktopFilterBar = state.activeTab === 'roster' || state.activeTab === 'matrix';
+        controlsBarEl.classList.toggle('sm:block', showDesktopFilterBar);
+        controlsBarEl.classList.toggle('sm:hidden', !showDesktopFilterBar);
       }
 
       document.getElementById('lbl-prev-week').textContent = t.prevWeek;
@@ -4075,7 +4109,7 @@
                   <div class="font-semibold text-slate-800 mt-0.5">${nextTitles}</div>
                   <div class="text-[11px] text-slate-500 mt-0.5">${nextFreqs}</div>
                 </div>
-                <button type="button" onclick="openSwapModal('${member.id}')" class="px-3.5 py-2.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold transition cursor-pointer">
+                <button type="button" onclick="openSwapModal('${member.id}', 'duty')" class="px-3.5 py-2.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold transition cursor-pointer">
                   &#8644; ${isZh ? '互換值日' : 'Swap'}
                 </button>
                 <button type="button" onclick="cycleDutyStatus('${curDuties[0].id}')" class="px-4 py-2.5 rounded-xl text-xs font-bold shadow-xs transition cursor-pointer ${getStatusBadgeClasses(curStatus)}">
@@ -4998,7 +5032,7 @@
                             </div>
                           ` : ''}
                         ` : `
-                          <span class="text-[10px] font-semibold text-teal-800/80 truncate">${isZh ? '下次未定' : 'Next TBD'}</span>
+                          <span class="text-[10px] font-semibold text-teal-800/80">${isZh ? '下次未定' : 'Next TBD'}</span>
                         `}
                       </div>
                     </div>
@@ -5007,24 +5041,26 @@
               `}
             </td>
             <td class="py-2.5 px-3.5 whitespace-nowrap align-middle">
-              <span class="inline-flex items-center justify-center min-w-[92px] px-2.5 py-0.5 rounded-md text-[11px] font-bold border ${badge}">${formatMeetingTypeLabel(mtg.type, isZh)}</span>
+              <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-md text-xs font-bold border ${badge}">
+                ${formatMeetingTypeLabel(mtg.type, isZh)}
+              </span>
             </td>
             <td class="py-2.5 px-3.5 align-middle">
               <div class="flex flex-wrap items-center gap-1.5">
                 ${presenterBadges}
                 ${state.isAdmin ? `
-                  <select onchange="if(this.value){ addMeetingPresenter('${mtg.id}', this.value); this.value=''; }" class="px-2 py-1 rounded-lg border border-dashed border-slate-300 bg-white text-xs font-medium text-slate-600 cursor-pointer hover:border-teal-600">
+                  <select onchange="if(this.value){ addMeetingPresenter('${mtg.id}', this.value); this.value=''; }" class="px-2 py-1 rounded-lg border border-dashed border-slate-300 bg-white text-xs font-medium text-slate-600 cursor-pointer">
                     <option value="">+ Add</option>
                     ${activeMembers.map(m => `<option value="${m.en}">${m.en} (${m.zh})</option>`).join('')}
                   </select>
                 ` : ''}
               </div>
             </td>
-            <td class="py-2.5 px-3.5 text-xs text-slate-600 align-middle">
+            <td class="py-2.5 px-3.5 align-middle">
               ${state.isAdmin ? `
-                <input type="text" value="${isZh ? mtg.notes_zh : mtg.notes_en}" onchange="updateMeetingField('${mtg.id}', '${isZh ? 'notes_zh' : 'notes_en'}', this.value)" class="w-full min-w-[200px] px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-600" />
+                <input type="text" value="${(isZh ? mtg.notes_zh : mtg.notes_en).replace(/"/g, '&quot;')}" onchange="updateMeetingField('${mtg.id}', '${isZh ? 'notes_zh' : 'notes_en'}', this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-600" />
               ` : `
-                <span class="text-xs text-slate-600 leading-relaxed">${isZh ? mtg.notes_zh : mtg.notes_en}</span>
+                <p class="text-xs text-slate-600 leading-relaxed">${isZh ? mtg.notes_zh : mtg.notes_en}</p>
               `}
             </td>
           </tr>
@@ -5035,278 +5071,555 @@
     function updateMeetingField(mtgId, field, value) {
       if (!state.isAdmin) return;
       const base = MEETING_SCHEDULE.find(m => m.id === mtgId);
+      if (!base) return;
       const current = getMeetingData(base);
       state.meetingOverrides[mtgId] = { ...current, [field]: value };
       safeSetStorage('nba_lab_meetings_v2', JSON.stringify(state.meetingOverrides));
       renderMeetingsView();
       pushFullStateToCloud();
-      showToast(`Updated ${mtgId}`);
+      showToast(state.lang === 'zh' ? '已更新會議排程' : 'Updated meeting schedule');
     }
 
     function addMeetingPresenter(mtgId, presenterEn) {
-      if (!state.isAdmin) return;
+      if (!state.isAdmin || !presenterEn) return;
       const base = MEETING_SCHEDULE.find(m => m.id === mtgId);
+      if (!base) return;
       const current = getMeetingData(base);
-      if (!current.presenters.includes(presenterEn)) {
-        const nextList = [...current.presenters, presenterEn];
-        updateMeetingField(mtgId, 'presenters', nextList);
-      }
+      if (current.presenters.includes(presenterEn)) return;
+      state.meetingOverrides[mtgId] = { ...current, presenters: [...current.presenters, presenterEn] };
+      safeSetStorage('nba_lab_meetings_v2', JSON.stringify(state.meetingOverrides));
+      renderMeetingsView();
+      pushFullStateToCloud();
+      showToast(state.lang === 'zh' ? `已新增報告者：${presenterEn}` : `Added presenter: ${presenterEn}`);
     }
 
     function removeMeetingPresenter(mtgId, presenterEn) {
       if (!state.isAdmin) return;
       const base = MEETING_SCHEDULE.find(m => m.id === mtgId);
+      if (!base) return;
       const current = getMeetingData(base);
-      const nextList = current.presenters.filter(p => p !== presenterEn);
-      updateMeetingField(mtgId, 'presenters', nextList);
+      state.meetingOverrides[mtgId] = { ...current, presenters: current.presenters.filter(p => p !== presenterEn) };
+      safeSetStorage('nba_lab_meetings_v2', JSON.stringify(state.meetingOverrides));
+      renderMeetingsView();
+      pushFullStateToCloud();
+      showToast(state.lang === 'zh' ? `已移除報告者：${presenterEn}` : `Removed presenter: ${presenterEn}`);
+    }
+
+    function getTrashRuleText(ruleKey) {
+      if (state.trashRuleOverrides[ruleKey] !== undefined) {
+        return state.trashRuleOverrides[ruleKey];
+      }
+      return DEFAULT_TRASH_RULES[ruleKey] || '';
+    }
+
+    function updateTrashRule(ruleKey, value) {
+      if (!state.isAdmin) return;
+      state.trashRuleOverrides[ruleKey] = value;
+      safeSetStorage('nba_lab_trash_rules', JSON.stringify(state.trashRuleOverrides));
+      renderMonthlyView();
+      pushFullStateToCloud();
+      showToast(state.lang === 'zh' ? '已更新清運分類規則' : 'Updated waste sorting rule');
     }
 
     function getMonthlyDutyData(item) {
       const ov = state.monthlyOverrides[item.id] || {};
-      return {
-        ...item,
-        title_en: ov.title_en !== undefined ? ov.title_en : item.title_en,
-        title_zh: ov.title_zh !== undefined ? ov.title_zh : item.title_zh,
-        lead_en: ov.lead_en !== undefined ? ov.lead_en : item.lead_en,
-        lead_zh: ov.lead_zh !== undefined ? ov.lead_zh : item.lead_zh,
-        members_en: ov.members_en !== undefined ? ov.members_en : item.members_en,
-        members_zh: ov.members_zh !== undefined ? ov.members_zh : item.members_zh,
-        note_en: ov.note_en !== undefined ? ov.note_en : item.note_en,
-        note_zh: ov.note_zh !== undefined ? ov.note_zh : item.note_zh
-      };
+      return { ...item, ...ov };
     }
 
-    function updateMonthlyDutyField(dutyId, field, value) {
+    function updateMonthlyDutyField(id, field, value) {
       if (!state.isAdmin) return;
-      const base = MONTHLY_DUTIES.find(d => d.id === dutyId);
+      const base = MONTHLY_DUTIES.find(m => m.id === id);
       if (!base) return;
       const current = getMonthlyDutyData(base);
-      state.monthlyOverrides[dutyId] = { ...current, [field]: value };
+      state.monthlyOverrides[id] = { ...current, [field]: value };
       safeSetStorage('nba_lab_monthly', JSON.stringify(state.monthlyOverrides));
       renderMonthlyView();
       pushFullStateToCloud();
-      showToast(state.lang === 'zh' ? `已更新定期工作 (${dutyId})` : `Updated schedule (${dutyId})`);
+      showToast(state.lang === 'zh' ? '已更新定期工作分配' : 'Updated periodic schedule');
     }
 
-    function getTruckData(item) {
-      const ov = state.truckOverrides[item.id] || {};
-      return {
-        ...item,
-        type_en: ov.type_en !== undefined ? ov.type_en : item.type_en,
-        type_zh: ov.type_zh !== undefined ? ov.type_zh : item.type_zh,
-        location_en: ov.location_en !== undefined ? ov.location_en : item.location_en,
-        location_zh: ov.location_zh !== undefined ? ov.location_zh : item.location_zh,
-        time: ov.time !== undefined ? ov.time : item.time,
-        days: Array.isArray(ov.days) ? ov.days : item.days,
-        note_en: ov.note_en !== undefined ? ov.note_en : item.note_en,
-        note_zh: ov.note_zh !== undefined ? ov.note_zh : item.note_zh
-      };
+    function getTruckData(truck) {
+      const ov = state.truckOverrides[truck.id] || {};
+      return { ...truck, ...ov };
     }
 
-    function updateTruckField(truckId, field, value) {
+    function updateTruckField(id, field, value) {
       if (!state.isAdmin) return;
-      const base = GARBAGE_TRUCKS.find(t => t.id === truckId);
+      const base = GARBAGE_TRUCKS.find(t => t.id === id);
       if (!base) return;
       const current = getTruckData(base);
-      state.truckOverrides[truckId] = { ...current, [field]: value };
+      state.truckOverrides[id] = { ...current, [field]: value };
       safeSetStorage('nba_lab_trucks', JSON.stringify(state.truckOverrides));
       renderMonthlyView();
       pushFullStateToCloud();
-      showToast(state.lang === 'zh' ? '已更新垃圾車清運時間' : 'Updated garbage truck schedule');
-    }
-
-    function toggleTruckDay(truckId, dayKey) {
-      if (!state.isAdmin) return;
-      const base = GARBAGE_TRUCKS.find(t => t.id === truckId);
-      if (!base) return;
-      const current = getTruckData(base);
-      const dayOrder = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-      const hasDay = current.days.includes(dayKey);
-      const nextDays = hasDay
-        ? current.days.filter(d => d !== dayKey)
-        : [...current.days, dayKey].sort((a, b) => dayOrder.indexOf(a) - dayOrder.indexOf(b));
-      updateTruckField(truckId, 'days', nextDays);
-    }
-
-    function getTrashRuleText(key) {
-      return state.trashRuleOverrides[key] !== undefined ? state.trashRuleOverrides[key] : DEFAULT_TRASH_RULES[key];
-    }
-
-    function updateTrashRuleField(key, value) {
-      if (!state.isAdmin) return;
-      state.trashRuleOverrides[key] = value;
-      safeSetStorage('nba_lab_trash_rules', JSON.stringify(state.trashRuleOverrides));
-      renderMonthlyView();
-      pushFullStateToCloud();
-      showToast(state.lang === 'zh' ? '已更新垃圾清運規定' : 'Updated waste disposal rule');
+      showToast(state.lang === 'zh' ? '已更新垃圾車時刻表' : 'Updated garbage truck schedule');
     }
 
     function renderMonthlyView() {
-      const isZh = state.lang === 'zh';
       const grid = document.getElementById('monthly-grid');
-      const allDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-      const dayZhMap = { Mon: '一', Tue: '二', Wed: '三', Thu: '四', Fri: '五', Sat: '六', Sun: '日' };
+      if (!grid) return;
+      const isZh = state.lang === 'zh';
 
-      const monthlyCards = MONTHLY_DUTIES.map(rawItem => {
-        const item = getMonthlyDutyData(rawItem);
+      const periodicCardsHtml = MONTHLY_DUTIES.map(raw => {
+        const item = getMonthlyDutyData(raw);
         const titleField = isZh ? 'title_zh' : 'title_en';
         const leadField = isZh ? 'lead_zh' : 'lead_en';
         const membersField = isZh ? 'members_zh' : 'members_en';
         const noteField = isZh ? 'note_zh' : 'note_en';
 
         return `
-          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
-            <div class="flex items-start justify-between gap-2">
-              ${state.isAdmin ? `
-                <input type="text" value="${item[titleField].replace(/"/g, '&quot;')}" onchange="updateMonthlyDutyField('${item.id}', '${titleField}', this.value)" class="flex-1 px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600" />
-              ` : `
-                <h4 class="font-bold text-slate-900 text-sm">${item[titleField]}</h4>
-              `}
-              ${state.isAdmin ? `<span class="px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200 text-xs font-bold shrink-0">${item.id}</span>` : ''}
-            </div>
-
+          <div class="p-4 rounded-xl bg-slate-50/80 border border-slate-200/80 space-y-2">
             ${state.isAdmin ? `
-              <div class="space-y-1.5 pt-1">
-                <div class="flex items-center gap-2 text-xs">
-                  <span class="font-bold text-teal-800 w-20 shrink-0">${isZh ? '負責人：' : 'Lead:'}</span>
-                  <input type="text" value="${item[leadField].replace(/"/g, '&quot;')}" onchange="updateMonthlyDutyField('${item.id}', '${leadField}', this.value)" class="flex-1 px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600" />
-                </div>
-                <div class="flex items-center gap-2 text-xs">
-                  <span class="font-bold text-slate-600 w-20 shrink-0">${isZh ? '輪值成員：' : 'Team:'}</span>
-                  <input type="text" value="${item[membersField].replace(/"/g, '&quot;')}" onchange="updateMonthlyDutyField('${item.id}', '${membersField}', this.value)" class="flex-1 px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-600" />
-                </div>
-                <div class="flex items-start gap-2 text-xs">
-                  <span class="font-bold text-slate-600 w-20 shrink-0 pt-1">${isZh ? '備註說明：' : 'Notes:'}</span>
-                  <textarea rows="2" onchange="updateMonthlyDutyField('${item.id}', '${noteField}', this.value)" class="flex-1 px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs text-slate-600 focus:outline-none focus:ring-2 focus:ring-teal-600">${item[noteField]}</textarea>
-                </div>
+              <input type="text" value="${item[titleField].replace(/"/g, '&quot;')}" onchange="updateMonthlyDutyField('${item.id}', '${titleField}', this.value)" class="w-full px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-900" />
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input type="text" value="${item[leadField].replace(/"/g, '&quot;')}" onchange="updateMonthlyDutyField('${item.id}', '${leadField}', this.value)" class="w-full px-2.5 py-1 rounded-lg border border-teal-200 bg-teal-50/60 text-xs font-semibold text-teal-900" />
+                <input type="text" value="${item[membersField].replace(/"/g, '&quot;')}" onchange="updateMonthlyDutyField('${item.id}', '${membersField}', this.value)" class="w-full px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs text-slate-700" />
               </div>
+              <input type="text" value="${item[noteField].replace(/"/g, '&quot;')}" onchange="updateMonthlyDutyField('${item.id}', '${noteField}', this.value)" class="w-full px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-xs text-slate-600" />
             ` : `
-              <div class="text-xs text-teal-800 font-semibold">
-                ${isZh ? '負責人：' : 'Lead:'} ${item[leadField]}
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="text-sm font-bold text-slate-900">${item[titleField]}</h4>
+                <span class="px-2.5 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-bold">
+                  ${isZh ? '負責：' : 'Lead:'} ${item[leadField]}
+                </span>
               </div>
-              <div class="text-xs text-slate-700">
-                <span class="font-semibold">${isZh ? '輪值成員：' : 'Team:'}</span> ${item[membersField]}
-              </div>
+              <p class="text-xs font-semibold text-slate-700">
+                ${isZh ? '組員：' : 'Team:'} <span class="font-normal text-slate-600">${item[membersField]}</span>
+              </p>
               <p class="text-xs text-slate-500 leading-relaxed">${item[noteField]}</p>
             `}
           </div>
         `;
       }).join('');
 
-      const truckCards = GARBAGE_TRUCKS.map(rawTruck => {
-        const truck = getTruckData(rawTruck);
+      const trucksHtml = GARBAGE_TRUCKS.map(raw => {
+        const tr = getTruckData(raw);
         const typeField = isZh ? 'type_zh' : 'type_en';
         const locField = isZh ? 'location_zh' : 'location_en';
         const noteField = isZh ? 'note_zh' : 'note_en';
 
         return `
-          <div class="p-4 rounded-xl border border-slate-200 bg-white space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="space-y-1 min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-teal-800 text-white text-[11px] font-bold">${tr[typeField]}</span>
+                ${state.isAdmin ? `
+                  <input type="text" value="${tr[locField].replace(/"/g, '&quot;')}" onchange="updateTruckField('${tr.id}', '${locField}', this.value)" class="flex-1 min-w-[160px] px-2 py-0.5 rounded border border-slate-300 bg-white text-xs font-bold text-slate-900" />
+                ` : `
+                  <span class="text-xs sm:text-sm font-bold text-slate-900">${tr[locField]}</span>
+                `}
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+                <span class="font-semibold text-slate-700">${tr.days.join(' / ')}</span>
+                <span>&bull;</span>
+                <span>${tr[noteField]}</span>
+              </div>
+            </div>
+            <div class="shrink-0">
               ${state.isAdmin ? `
-                <input type="text" value="${truck[typeField].replace(/"/g, '&quot;')}" onchange="updateTruckField('${truck.id}', '${typeField}', this.value)" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600" />
-                <div class="flex items-center gap-1">
-                  <span class="text-xs font-bold text-teal-800">&#9200;</span>
-                  <input type="time" value="${truck.time}" onchange="updateTruckField('${truck.id}', 'time', this.value)" class="px-2 py-1 rounded-lg border border-teal-200 bg-teal-50 text-xs font-bold text-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-600" />
-                </div>
+                <input type="text" value="${tr.time}" onchange="updateTruckField('${tr.id}', 'time', this.value)" class="w-20 px-2.5 py-1 rounded-lg border border-teal-300 bg-white text-xs font-extrabold text-teal-800 text-center" />
               ` : `
-                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">${truck[typeField]}</span>
-                <span class="px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-xs font-bold">&#9200; ${truck.time}</span>
+                <span class="inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-teal-50 border border-teal-200 text-teal-900 text-xs font-extrabold">
+                  <span>&#9200;</span>
+                  <span>${tr.time}</span>
+                </span>
               `}
             </div>
-
-            ${state.isAdmin ? `
-              <input type="text" value="${truck[locField].replace(/"/g, '&quot;')}" onchange="updateTruckField('${truck.id}', '${locField}', this.value)" class="w-full px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600" />
-              <div class="flex flex-wrap items-center gap-1 pt-0.5">
-                ${allDays.map(d => {
-                  const active = truck.days.includes(d);
-                  return `
-                    <button type="button" onclick="toggleTruckDay('${truck.id}', '${d}')" class="px-2 py-0.5 rounded text-[11px] font-bold border transition cursor-pointer ${active ? 'bg-teal-700 text-white border-teal-700' : 'bg-slate-50 text-slate-400 border-slate-200 hover:text-slate-700'}">
-                      ${isZh ? `週${dayZhMap[d]}` : d}
-                    </button>
-                  `;
-                }).join('')}
-              </div>
-              <input type="text" value="${truck[noteField].replace(/"/g, '&quot;')}" onchange="updateTruckField('${truck.id}', '${noteField}', this.value)" class="w-full px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs text-slate-600 focus:outline-none focus:ring-2 focus:ring-teal-600" />
-            ` : `
-              <div class="font-bold text-slate-900 text-sm">${truck[locField]}</div>
-              <div class="flex flex-wrap gap-1">
-                ${truck.days.map(d => `<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold">${isZh ? `週${dayZhMap[d]}` : d}</span>`).join('')}
-              </div>
-              <p class="text-xs text-slate-500">${truck[noteField]}</p>
-            `}
           </div>
         `;
       }).join('');
 
-      const langSuffix = isZh ? 'zh' : 'en';
-      const renderRuleRow = (dayBadge, keyPrefix) => {
-        const fullKey = `${keyPrefix}_${langSuffix}`;
-        const val = getTrashRuleText(fullKey);
-        return `
-          <li class="flex items-start gap-2">
-            <span class="font-bold text-slate-800 shrink-0 pt-0.5">${dayBadge}</span>
-            ${state.isAdmin ? `
-              <input type="text" value="${val.replace(/"/g, '&quot;')}" onchange="updateTrashRuleField('${fullKey}', this.value)" class="flex-1 px-2 py-0.5 rounded border border-slate-300 bg-white text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-600" />
-            ` : `
-              <span>${val}</span>
-            `}
-          </li>
-        `;
-      };
+      const campusDays = ['mon', 'tue', 'wed', 'thu', 'fri'];
+      const campusDayNames = isZh
+        ? { mon: '週一', tue: '週二', wed: '週三', thu: '週四', fri: '週五' }
+        : { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri' };
+
+      const offDays = ['mon', 'tue', 'thu', 'sat'];
+      const offDayNames = isZh
+        ? { mon: '週一', tue: '週二', thu: '週四', sat: '週六' }
+        : { mon: 'Mon', tue: 'Tue', thu: 'Thu', sat: 'Sat' };
 
       grid.innerHTML = `
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <!-- Left Column: Periodic Lab Duties (Odd / Even Months) -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
           <div>
-            <h3 class="text-base font-bold text-slate-900">${isZh ? '定期輪值：化學廢液清運與冰箱除霜' : 'Periodic Schedules: Chemical Waste & Freezer Defrosting'}</h3>
-            <p class="text-xs text-slate-500 mt-0.5">${isZh ? '單數月與雙數月分組責任制' : 'Odd & Even Month Specialized Lab Teams'}</p>
+            <h3 class="text-base font-bold text-slate-900">
+              ${isZh ? '單雙月定期清潔與廢液清運排程' : 'Periodic Lab Waste & Freezer Defrosting'}
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">
+              ${isZh ? '依單數月與雙數月輪流執行實驗廢液申報清運及超低溫冰箱除霜' : 'Bi-monthly rotation for chemical waste declaration and -20°C / -80°C freezer defrosting'}
+            </p>
           </div>
-          <div class="space-y-3">${monthlyCards}</div>
+          <div class="space-y-3">
+            ${periodicCardsHtml}
+          </div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <!-- Right Column: Campus & Municipal Garbage Truck Timetable -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
           <div>
-            <h3 class="text-base font-bold text-slate-900">${isZh ? '校內外垃圾車清運時刻與分類規定' : 'Campus & Municipal Garbage Truck Timetables'}</h3>
-            <p class="text-xs text-slate-500 mt-0.5">${isZh ? '清運時間、停靠點與每日回收品項規範' : 'Pickup times, locations, and daily recyclable sorting guidelines'}</p>
+            <h3 class="text-base font-bold text-slate-900">
+              ${isZh ? '校內外垃圾車清運時刻與分類規定' : 'Campus & Off-Campus Garbage Truck Timetable'}
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">
+              ${isZh ? '航太系門口校內垃圾車及周邊定點清運時間表（須使用透明垃圾袋）' : 'Aerospace Dept. campus pickup & nearby municipal stops (transparent bags required)'}
+            </p>
           </div>
-          <div class="space-y-3">${truckCards}</div>
 
-          <!-- Daily Waste & Recyclable Rules -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-            <div class="rounded-xl bg-teal-50/60 border border-teal-200/80 p-3.5 text-xs text-slate-700 space-y-2">
-              <div class="font-bold text-teal-900 flex items-center gap-1.5">
-                <span>&#9851;</span>
-                <span>${isZh ? '校內回收品項規定（透明袋）' : 'Campus Recyclable Schedule'}</span>
-              </div>
-              <ul class="space-y-1.5 text-[11px] leading-snug">
-                ${renderRuleRow(isZh ? '週一 Mon：' : 'Mon:', 'campus_mon')}
-                ${renderRuleRow(isZh ? '週二 Tue：' : 'Tue:', 'campus_tue')}
-                ${renderRuleRow(isZh ? '週三 Wed：' : 'Wed:', 'campus_wed')}
-                ${renderRuleRow(isZh ? '週四 Thu：' : 'Thu:', 'campus_thu')}
-                ${renderRuleRow(isZh ? '週五 Fri：' : 'Fri:', 'campus_fri')}
-              </ul>
+          <div class="space-y-2.5">
+            ${trucksHtml}
+          </div>
+
+          <!-- Daily Recycling Rules -->
+          <div class="pt-3 border-t border-slate-100 space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">
+              ${isZh ? '校內垃圾車每日資源回收項目 (09:00)' : 'Daily Campus Recycling Schedule (09:00)'}
+            </div>
+            <div class="space-y-1.5">
+              ${campusDays.map(d => {
+                const rKey = `campus_${d}_${isZh ? 'zh' : 'en'}`;
+                const txt = getTrashRuleText(rKey);
+                return `
+                  <div class="flex items-start gap-2 text-xs">
+                    <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-bold shrink-0 w-12 text-center">${campusDayNames[d]}</span>
+                    ${state.isAdmin ? `
+                      <input type="text" value="${txt.replace(/"/g, '&quot;')}" onchange="updateTrashRule('${rKey}', this.value)" class="flex-1 px-2 py-0.5 rounded border border-slate-300 text-xs text-slate-700" />
+                    ` : `
+                      <span class="text-slate-600 leading-relaxed pt-0.5">${txt}</span>
+                    `}
+                  </div>
+                `;
+              }).join('')}
             </div>
 
-            <div class="rounded-xl bg-amber-50/70 border border-amber-200/80 p-3.5 text-xs text-amber-950 space-y-2">
-              <div class="font-bold text-amber-900 flex items-center gap-1.5">
-                <span>&#128666;</span>
-                <span>${isZh ? '校外垃圾車清運規定' : 'Off-Campus Truck Rules'}</span>
-              </div>
-              <ul class="space-y-1.5 text-[11px] leading-snug">
-                ${renderRuleRow(isZh ? '週一 Mon：' : 'Mon:', 'off_mon')}
-                ${renderRuleRow(isZh ? '週二 Tue：' : 'Tue:', 'off_tue')}
-                ${renderRuleRow(isZh ? '週四 Thu：' : 'Thu:', 'off_thu')}
-                ${renderRuleRow(isZh ? '週六 Sat：' : 'Sat:', 'off_sat')}
-              </ul>
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500 pt-2">
+              ${isZh ? '校外定點垃圾車清運分類 (16:40 – 17:17)' : 'Off-Campus Municipal Pickup Rules (16:40 – 17:17)'}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${offDays.map(d => {
+                const rKey = `off_${d}_${isZh ? 'zh' : 'en'}`;
+                const txt = getTrashRuleText(rKey);
+                return `
+                  <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-amber-50/60 border border-amber-200/80 text-xs">
+                    <span class="font-bold text-amber-950 shrink-0">${offDayNames[d]}:</span>
+                    ${state.isAdmin ? `
+                      <input type="text" value="${txt.replace(/"/g, '&quot;')}" onchange="updateTrashRule('${rKey}', this.value)" class="flex-1 min-w-0 px-1.5 py-0.5 rounded border border-amber-300 bg-white text-xs text-slate-800" />
+                    ` : `
+                      <span class="font-semibold text-amber-900 truncate">${txt}</span>
+                    `}
+                  </div>
+                `;
+              }).join('')}
             </div>
           </div>
         </div>
       `;
     }
 
+    function renderHomeView() {
+      const homeEl = document.getElementById('view-home');
+      if (!homeEl) return;
+      const isZh = state.lang === 'zh';
+      const monStr = snapToMonday(state.selectedDate);
+      const monDate = parseLocalDate(monStr);
+      const friDate = new Date(monDate);
+      friDate.setDate(monDate.getDate() + 4);
+      const friStr = formatDate(friDate).slice(5);
+      const shift = getWeekOffset(monStr);
+      const activeMembers = getActiveMembers();
+      const balDuties = getBalancedDuties();
+
+      // Calculate weekly completion summary
+      let completedCount = 0;
+      let ongoingCount = 0;
+      balDuties.forEach(d => {
+        const st = getDutyStatus(monStr, d);
+        if (st === 'Completed') completedCount++;
+        else if (st === 'Ongoing') ongoingCount++;
+      });
+      const pctDone = Math.round((completedCount / Math.max(1, balDuties.length)) * 100);
+
+      // Find next upcoming meeting from today
+      const todayStr = formatDate(new Date());
+      const allMeetings = MEETING_SCHEDULE.map(getMeetingData).sort((a, b) => a.date.localeCompare(b.date));
+      const nextMtg = allMeetings.find(m => m.date >= todayStr) || allMeetings[0];
+
+      // Determine today's trash pickup tip
+      const dayIdx = new Date().getDay(); // 0=Sun, 1=Mon...
+      const dayKeys = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const todayKey = dayKeys[dayIdx];
+      let todayTrashTip = '';
+      if (['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].includes(todayKey)) {
+        const ruleKey = `campus_${todayKey.toLowerCase()}_${isZh ? 'zh' : 'en'}`;
+        todayTrashTip = isZh
+          ? `09:00 航太系門口校內車 • ${getTrashRuleText(ruleKey)}`
+          : `09:00 Aerospace Entrance • ${getTrashRuleText(ruleKey)}`;
+      } else if (todayKey === 'Sat') {
+        todayTrashTip = isZh
+          ? `16:40 校外清運（MOGU KABI 前）• ${getTrashRuleText('off_sat_zh')}`
+          : `16:40 Off-Campus Stop 1 • ${getTrashRuleText('off_sat_en')}`;
+      } else {
+        todayTrashTip = isZh
+          ? '週日無垃圾車清運，請先妥善分類存放。'
+          : 'No scheduled pickup on Sunday. Sort recyclables in transparent bags.';
+      }
+
+      // Personal member card content
+      const selectedMemberObj = state.selectedMember !== 'ALL'
+        ? activeMembers.find(m => m.id === state.selectedMember)
+        : null;
+
+      let personalCardHtml = '';
+      if (selectedMemberObj) {
+        const curDuties = getDutiesForMember(selectedMemberObj, shift, monStr);
+        const swappedPartner = getSwappedMemberForWeek(selectedMemberObj.id, monStr);
+        const primaryDuty = curDuties[0];
+        const curStatus = getDutyStatus(monStr, primaryDuty);
+        const dutyTitles = curDuties.map(d => isZh ? d.title_zh : d.title_en).join(' + ');
+        const dutyFreqs = curDuties.map(d => isZh ? d.freq_zh : d.freq_en).join(' • ');
+        const memberNextMtg = allMeetings.find(m => m.date >= todayStr && m.presenters.includes(selectedMemberObj.en));
+
+        personalCardHtml = `
+          <div class="mt-4 pt-4 border-t border-teal-200/70 flex flex-col lg:flex-row lg:items-center justify-between gap-4 animate-fade">
+            <div class="space-y-1.5 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-teal-700 text-white text-[11px] font-bold">
+                  ${isZh ? '本週值日任務' : 'Your Duty This Week'}
+                </span>
+                ${swappedPartner ? `
+                  <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold">
+                    &#8644; ${isZh ? `已與 ${formatMemberName(swappedPartner)} 互換` : `Swapped w/ ${swappedPartner.en}`}
+                  </span>
+                ` : ''}
+                ${memberNextMtg ? `
+                  <span class="px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200 text-[11px] font-semibold">
+                    ${isZh ? `下次報告：${memberNextMtg.date} (${formatMeetingTypeLabel(memberNextMtg.type, true)})` : `Next Talk: ${memberNextMtg.date} (${memberNextMtg.type})`}
+                  </span>
+                ` : ''}
+              </div>
+              <div class="text-base sm:text-xl font-extrabold text-slate-900 leading-snug">
+                ${dutyTitles}
+              </div>
+              <div class="text-xs font-semibold text-teal-800 flex items-center gap-1.5">
+                <span>&#9200;</span>
+                <span>${dutyFreqs}</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" onclick="cycleDutyStatus('${primaryDuty.id}')" class="px-4 py-2.5 rounded-xl text-xs font-bold shadow-xs transition cursor-pointer ${getStatusBadgeClasses(curStatus)}">
+                ${translateStatus(curStatus)} &#x21bb;
+              </button>
+              <button type="button" onclick="openSwapModal('${selectedMemberObj.id}', 'duty')" class="px-3.5 py-2.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold transition cursor-pointer">
+                &#8644; ${isZh ? '申請互換' : 'Swap'}
+              </button>
+              <button type="button" onclick="switchTab('roster')" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition cursor-pointer">
+                ${isZh ? '查看工作細項 →' : 'View Checklist →'}
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        personalCardHtml = `
+          <div class="mt-3 pt-3 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+            <span>
+              ${isZh
+                ? '💡 選擇您的姓名後，首頁會自動記住您並直接顯示本週值日與下次報告提醒。'
+                : '💡 Select your name above to pin your personal duty & upcoming presentation right here.'}
+            </span>
+          </div>
+        `;
+      }
+
+      const navCards = [
+        {
+          tab: 'roster',
+          title: getNavLabel('roster'),
+          desc: isZh
+            ? `檢視本週 ${balDuties.length} 項值日分工、勾選完成進度或登記請假代班。`
+            : `Check all ${balDuties.length} weekly duty groups, update status, or log coverage notes.`,
+          badge: isZh ? `${completedCount}/${balDuties.length} 已完成` : `${completedCount}/${balDuties.length} Done`,
+          accent: 'text-teal-700 bg-teal-50 border-teal-200',
+          icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>`
+        },
+        {
+          tab: 'meetings',
+          title: getNavLabel('meetings'),
+          desc: isZh
+            ? '查詢個咪時段、中英文團咪、書報討論順序與會議報告規則。'
+            : 'View Personal, Mandarin & English Group talks, Paper Club & guidelines.',
+          badge: nextMtg ? `${nextMtg.date.slice(5)} ${nextMtg.time}` : '115-1',
+          accent: 'text-sky-700 bg-sky-50 border-sky-200',
+          icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>`
+        },
+        {
+          tab: 'matrix',
+          title: getNavLabel('matrix'),
+          desc: isZh
+            ? `全實驗室 ${activeMembers.length} 位成員名冊、常規職務與下週輪替預覽。`
+            : `Full ${activeMembers.length}-member roster, base assignments, and next-week preview.`,
+          badge: isZh ? `${activeMembers.length} 位成員` : `${activeMembers.length} Members`,
+          accent: 'text-indigo-700 bg-indigo-50 border-indigo-200',
+          icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>`
+        },
+        {
+          tab: 'monthly',
+          title: getNavLabel('monthly'),
+          desc: isZh
+            ? '化學廢液清運、冰箱定期除霜及校內外垃圾車時刻表。'
+            : 'Chemical waste disposal, freezer defrosting & campus garbage truck times.',
+          badge: isZh ? '定期時刻表' : 'Schedules',
+          accent: 'text-amber-800 bg-amber-50 border-amber-200',
+          icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>`
+        }
+      ];
+
+      homeEl.innerHTML = `
+        <!-- Hero Welcome & Quick Personal Duty Lookup -->
+        <div class="home-glass-card bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-7">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-bold">
+                <span>${isZh ? `本週週期：${monStr} ~ ${friStr}` : `Active Week: ${monStr} – ${friStr}`}</span>
+                <span class="px-1.5 py-0.2 rounded bg-teal-700 text-white text-[10px]">+${shift}</span>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight pt-1">
+                ${isZh ? '歡迎回到 NBA Lab 實驗室看板' : 'Welcome to NBA Lab Operations'}
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500">
+                ${isZh
+                  ? '快速查詢您的本週值日工作、實驗室會議日程與日常清運時刻。'
+                  : 'Quickly check your weekly lab duty, upcoming seminars, and facility schedules.'}
+              </p>
+            </div>
+
+            <!-- Quick Member Selector -->
+            <div class="w-full md:w-72 shrink-0 space-y-1.5">
+              <label for="home-member-select" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                ${isZh ? '快速查詢個人狀態：' : 'Quick Personal Lookup:'}
+              </label>
+              <select id="home-member-select" onchange="handleHomeMemberSelect(this.value)" class="w-full h-11 px-3.5 rounded-2xl border border-slate-300 bg-white text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600 cursor-pointer">
+                <option value="ALL">${isZh ? '— 選擇您的姓名 —' : '— Select Your Name —'}</option>
+                ${activeMembers.map(m => `
+                  <option value="${m.id}" ${state.selectedMember === m.id ? 'selected' : ''}>${formatMemberName(m)}</option>
+                `).join('')}
+              </select>
+            </div>
+          </div>
+
+          ${personalCardHtml}
+        </div>
+
+        <!-- 3 Calm At-a-Glance Status Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4">
+          <!-- Card 1: Weekly Duty Completion -->
+          <div class="home-glass-card bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 flex flex-col justify-between space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">
+                ${isZh ? '本週值日進度' : 'Weekly Duty Progress'}
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-extrabold">
+                ${pctDone}%
+              </span>
+            </div>
+            <div>
+              <div class="text-lg font-extrabold text-slate-900">
+                ${isZh ? `${completedCount} / ${balDuties.length} 項已完成` : `${completedCount} of ${balDuties.length} Completed`}
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden mt-2">
+                <div class="h-full bg-teal-600 rounded-full transition-all duration-500" style="width: ${pctDone}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Next Upcoming Lab Meeting -->
+          <div class="home-glass-card bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 flex flex-col justify-between space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">
+                ${isZh ? '近期實驗室會議' : 'Upcoming Lab Meeting'}
+              </span>
+              ${nextMtg ? `
+                <span class="px-2.5 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-800 text-xs font-bold">
+                  ${nextMtg.date.slice(5)} • ${nextMtg.time}
+                </span>
+              ` : ''}
+            </div>
+            ${nextMtg ? `
+              <div>
+                <div class="text-sm font-extrabold text-slate-900">
+                  ${formatMeetingTypeLabel(nextMtg.type, isZh)}
+                </div>
+                <p class="text-xs text-slate-600 truncate mt-0.5">
+                  ${isZh ? '報告者：' : 'Presenters:'} ${nextMtg.presenters.join(', ')}
+                </p>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Card 3: Today's Trash & Facility Reminder -->
+          <div class="home-glass-card bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 flex flex-col justify-between space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">
+                ${isZh ? '今日清運提醒' : "Today's Pickup Reminder"}
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
+                ${todayKey}
+              </span>
+            </div>
+            <p class="text-xs font-semibold text-slate-700 leading-relaxed">
+              ${todayTrashTip}
+            </p>
+          </div>
+        </div>
+
+        <!-- 4 Clean Section Jump Cards -->
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">
+            ${isZh ? '前往功能分區' : 'Explore Sections'}
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+            ${navCards.map(card => `
+              <button type="button" onclick="switchTab('${card.tab}')" class="home-glass-card group text-left bg-white rounded-2xl border border-slate-200 hover:border-teal-400 shadow-xs hover:shadow-md p-4 sm:p-5 transition flex flex-col justify-between space-y-4 cursor-pointer">
+                <div class="space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${card.accent}">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${card.icon}</svg>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">
+                      ${card.badge}
+                    </span>
+                  </div>
+                  <div>
+                    <h4 class="text-base font-extrabold text-slate-900 group-hover:text-teal-800 transition">
+                      ${card.title}
+                    </h4>
+                    <p class="text-xs text-slate-500 leading-relaxed mt-1">
+                      ${card.desc}
+                    </p>
+                  </div>
+                </div>
+                <div class="text-xs font-bold text-teal-700 flex items-center gap-1 pt-1">
+                  <span>${isZh ? '進入頁面' : 'Open'}</span>
+                  <span class="group-hover:translate-x-1 transition-transform">&rarr;</span>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleHomeMemberSelect(memberId) {
+      state.selectedMember = memberId || 'ALL';
+      safeSetStorage('nba_lab_saved_member', state.selectedMember);
+      renderAll();
+    }
+
     function renderAll() {
       try { renderHeaderAndControls(); } catch (e) { console.error('Header render error:', e); }
       try {
-        if (state.activeTab === 'roster') renderRosterView();
+        if (state.activeTab === 'home') renderHomeView();
+        else if (state.activeTab === 'roster') renderRosterView();
         else if (state.activeTab === 'matrix') renderMatrixView();
         else if (state.activeTab === 'meetings') renderMeetingsView();
         else if (state.activeTab === 'monthly') renderMonthlyView();
@@ -5315,12 +5628,13 @@
 
     function updateMobileNavLabels() {
       const resolvedNavLabels = {
+        home: getNavLabel('home'),
         roster: getNavLabel('roster'),
         matrix: getNavLabel('matrix'),
         meetings: getNavLabel('meetings'),
         monthly: getNavLabel('monthly')
       };
-      const activeTitle = resolvedNavLabels[state.activeTab] || resolvedNavLabels.roster;
+      const activeTitle = resolvedNavLabels[state.activeTab] || resolvedNavLabels.home;
       const mobNavFabLbl = document.getElementById('lbl-mobile-nav-fab');
       if (mobNavFabLbl) mobNavFabLbl.textContent = activeTitle;
       const mobSectionSummary = document.getElementById('mobile-summary-section');
@@ -5366,17 +5680,25 @@
         }
       });
 
-      ['roster', 'matrix', 'meetings', 'monthly'].forEach(id => {
+      ['home', 'roster', 'matrix', 'meetings', 'monthly'].forEach(id => {
         const el = document.getElementById(`view-${id}`);
         if (el) el.classList.toggle('hidden', id !== tabName);
       });
+
+      const controlsBarEl = document.getElementById('controls-bar-section');
+      if (controlsBarEl) {
+        const showDesktopFilterBar = tabName === 'roster' || tabName === 'matrix';
+        controlsBarEl.classList.toggle('sm:block', showDesktopFilterBar);
+        controlsBarEl.classList.toggle('sm:hidden', !showDesktopFilterBar);
+      }
 
       updateMobileNavLabels();
 
       // 2. Render only the newly activated view on the next animation frame
       window.requestAnimationFrame(() => {
         try {
-          if (tabName === 'roster') renderRosterView();
+          if (tabName === 'home') renderHomeView();
+          else if (tabName === 'roster') renderRosterView();
           else if (tabName === 'matrix') renderMatrixView();
           else if (tabName === 'meetings') renderMeetingsView();
           else if (tabName === 'monthly') renderMonthlyView();
@@ -5918,9 +6240,13 @@
       const logoBox = document.getElementById('lab-logo-box');
       const logoFileInput = document.getElementById('logo-file-input');
       if (logoBox && logoFileInput) {
+        logoBox.style.cursor = 'pointer';
         logoBox.addEventListener('click', () => {
-          if (!state.isAdmin) return;
-          logoFileInput.click();
+          if (state.isAdmin) {
+            logoFileInput.click();
+          } else {
+            switchTab('home');
+          }
         });
         logoFileInput.addEventListener('change', (e) => {
           if (e.target.files && e.target.files[0]) {
