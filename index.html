@@ -390,6 +390,12 @@
       position: relative;
       z-index: 35;
     }
+    @media (max-width: 639px) {
+      #controls-bar-section {
+        position: fixed !important;
+        z-index: 55 !important;
+      }
+    }
     html.dark header, html.dark footer {
       background-color: rgba(43, 45, 49, 0.86) !important;
       backdrop-filter: blur(16px) saturate(160%);
@@ -480,7 +486,7 @@
     /* Mobile Viewport Fit, Top Safe-Area Buffer & Icon-Only Utility Bar */
     @media (max-width: 639px) {
       #app-header {
-        padding-top: max(env(safe-area-inset-top, 0px), 2.35rem) !important;
+        padding-top: max(env(safe-area-inset-top, 0px), 1.15rem) !important;
       }
       #header-right-controls {
         display: flex !important;
@@ -516,6 +522,29 @@
       #kpi-strip > span {
         font-size: 11px !important;
         padding: 4px 10px !important;
+      }
+      /* Ensure full readable titles and labels on mobile without truncation */
+      #hdr-title,
+      #hdr-subtitle,
+      #hdr-pi,
+      #mobile-summary-section,
+      #mobile-summary-week {
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: unset !important;
+        line-height: 1.35;
+      }
+      #btn-toggle-all-names,
+      #btn-expand-all,
+      #btn-reset-statuses {
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: unset !important;
+        line-height: 1.25;
+        min-height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
     }
     @media (display-mode: standalone) and (max-width: 639px) {
@@ -1562,13 +1591,13 @@
             </div>
           </div>
           <div class="min-w-0 flex-1">
-            <h1 id="hdr-title" class="text-sm sm:text-lg font-bold tracking-tight text-slate-900 truncate">
+            <h1 id="hdr-title" class="text-sm sm:text-lg font-bold tracking-tight text-slate-900 sm:truncate">
               NBA Lab • Operations & Duty Dashboard
             </h1>
-            <p id="hdr-subtitle" class="text-[11px] sm:text-xs text-slate-500 truncate">
+            <p id="hdr-subtitle" class="text-[11px] sm:text-xs text-slate-500 sm:truncate">
               Nanobiomaterials Applications Laboratory • Weekly Duty & Meeting Schedules
             </p>
-            <p id="hdr-pi" class="text-[11px] font-semibold text-teal-700 truncate mt-0.5">
+            <p id="hdr-pi" class="text-[11px] font-semibold text-teal-700 sm:truncate mt-0.5">
               Principal Investigator: Prof. Hung-Wei Yang (楊閎蔚)
             </p>
           </div>
@@ -1669,12 +1698,12 @@
   <main id="main-workspace" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-28 sm:pb-8 space-y-4 sm:space-y-6">
 
     <!-- Mobile Active Section & Week Summary Strip -->
-    <div id="mobile-filter-summary-bar" class="sm:hidden flex items-center justify-between gap-2 bg-white rounded-2xl border border-slate-200 shadow-xs px-3.5 py-2.5 min-w-0">
+    <div id="mobile-filter-summary-bar" class="sm:hidden flex items-center justify-between gap-2.5 bg-white rounded-2xl border border-slate-200 shadow-xs px-3.5 py-2.5 min-w-0">
       <div class="min-w-0 flex-1">
-        <div id="mobile-summary-section" class="text-xs font-extrabold text-slate-900 truncate">
+        <div id="mobile-summary-section" class="text-xs font-extrabold text-slate-900 break-words">
           Duties
         </div>
-        <div id="mobile-summary-week" class="text-[11px] font-semibold text-teal-800 truncate mt-0.5">
+        <div id="mobile-summary-week" class="text-[11px] font-semibold text-teal-800 break-words mt-0.5">
           <!-- Populated dynamically -->
         </div>
       </div>
@@ -1684,7 +1713,7 @@
           <span id="lbl-swap-mobile">Swap</span>
         </button>
         <button id="btn-open-mobile-filters-strip" type="button" class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl bg-teal-50 border border-teal-200 text-[11px] font-bold text-teal-800 active:scale-95 transition whitespace-nowrap">
-          <span id="mobile-summary-filter-badge" class="max-w-[72px] truncate">Filter</span>
+          <span id="mobile-summary-filter-badge">Filter</span>
           <span>&#9662;</span>
         </button>
       </div>
@@ -1752,14 +1781,14 @@
           </button>
 
           <!-- Custom Neat Member Popover List -->
-          <div id="member-dropdown-menu" role="listbox" class="hidden custom-filter-menu absolute left-0 right-0 top-[calc(100%+6px)] z-[60] rounded-2xl overflow-hidden animate-fade">
+          <div id="member-dropdown-menu" role="listbox" class="hidden custom-filter-menu sm:absolute sm:left-0 sm:right-0 sm:top-[calc(100%+6px)] mt-1.5 sm:mt-0 z-[70] rounded-2xl overflow-hidden animate-fade">
             <div class="p-2 border-b border-slate-200/70">
               <div class="relative">
                 <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
                 <input id="member-search-input" type="text" placeholder="Search member name..." class="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50/80 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600" />
               </div>
             </div>
-            <div id="member-dropdown-list" class="custom-filter-list max-h-64 overflow-y-auto p-1.5 space-y-0.5">
+            <div id="member-dropdown-list" class="custom-filter-list max-h-60 sm:max-h-72 overflow-y-auto overscroll-contain p-1.5 space-y-0.5">
               <!-- Populated dynamically -->
             </div>
           </div>
@@ -3943,10 +3972,10 @@
         </button>
 
         <!-- Custom Neat Duty Popover List -->
-        <div id="duty-dropdown-menu" role="listbox" class="hidden custom-filter-menu absolute left-0 right-0 top-[calc(100%+6px)] z-[60] rounded-2xl overflow-hidden animate-fade">
-          <div class="custom-filter-list max-h-64 overflow-y-auto p-1.5 space-y-0.5">
+        <div id="duty-dropdown-menu" role="listbox" class="hidden custom-filter-menu sm:absolute sm:left-0 sm:right-0 sm:top-[calc(100%+6px)] mt-1.5 sm:mt-0 z-[70] rounded-2xl overflow-hidden animate-fade">
+          <div class="custom-filter-list max-h-60 sm:max-h-72 overflow-y-auto overscroll-contain p-1.5 space-y-0.5">
             <button type="button" data-duty-opt="ALL" class="custom-filter-opt w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${state.selectedDuty === 'ALL' ? 'is-selected' : ''}">
-              <span class="truncate">${isZh ? `全部值日項目 (${balDuties.length} 項)` : `All Duties (${balDuties.length})`}</span>
+              <span>${isZh ? `全部值日項目 (${balDuties.length} 項)` : `All Duties (${balDuties.length})`}</span>
               <span class="text-xs font-extrabold shrink-0 ${state.selectedDuty === 'ALL' ? 'opacity-100' : 'opacity-0'}">&#10003;</span>
             </button>
             <div class="my-1 border-t border-slate-200/70"></div>
@@ -3955,9 +3984,9 @@
               const isSel = state.selectedDuty === d.id;
               return `
                 <button type="button" data-duty-opt="${d.id}" class="custom-filter-opt w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer ${isSel ? 'is-selected' : ''}">
-                  <span class="flex items-center gap-2 min-w-0">
-                    ${state.isAdmin ? `<span class="px-1.5 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200 text-[10px] font-bold shrink-0">${d.id}</span>` : `<span class="w-1.5 h-1.5 rounded-full bg-teal-500 shrink-0"></span>`}
-                    <span class="truncate text-left">${label}</span>
+                  <span class="flex items-start gap-2 min-w-0">
+                    ${state.isAdmin ? `<span class="px-1.5 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200 text-[10px] font-bold shrink-0 mt-0.5">${d.id}</span>` : `<span class="w-1.5 h-1.5 rounded-full bg-teal-500 shrink-0 mt-1.5"></span>`}
+                    <span class="text-left leading-snug break-words">${label}</span>
                   </span>
                   <span class="text-xs font-extrabold shrink-0 ${isSel ? 'opacity-100' : 'opacity-0'}">&#10003;</span>
                 </button>
