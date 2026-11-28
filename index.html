@@ -69,57 +69,48 @@
     html.xmas #lab-env-backdrop {
       display: none !important;
     }
-    #lab-env-backdrop .lab-light-layer {
-      display: block;
-    }
     #lab-env-backdrop .lab-dark-layer {
       display: none;
     }
-    html.dark:not(.xmas) #lab-env-backdrop .lab-light-layer {
+    html.dark #lab-env-backdrop .lab-light-layer {
       display: none;
     }
-    html.dark:not(.xmas) #lab-env-backdrop .lab-dark-layer {
+    html.dark #lab-env-backdrop .lab-dark-layer {
       display: block;
     }
-    header, main, footer {
+    /* Ensure main UI layout containers always stay above fixed background layers across all themes */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    main {
       position: relative;
       z-index: 10;
     }
-    /* Sticky top header keeps the title bar pinned while letting body fill 100% of iOS screen height */
-    #app-header {
-      position: -webkit-sticky;
-      position: sticky;
-      top: 0;
-      width: 100%;
-      z-index: 45;
-      padding-top: env(safe-area-inset-top, 0px);
+    footer {
+      position: relative;
+      z-index: 10;
     }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .animate-fade { animation: fadeIn 0.2s ease-out forwards; }
-
-    /* Apple Liquid Glass Dock & Popover Styling */
+    /* Apple Liquid Glass Dock & Popover Styling (GPU-Accelerated 120fps Morph) */
     .liquid-glass-dock {
       position: fixed;
       bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
-      right: 50%;
-      transform: translateX(50%) translateZ(0);
+      right: 1rem;
       width: 264px;
       height: 60px;
       padding: 6px;
       border-radius: 9999px;
+      transform-origin: center center;
+      transform: translate3d(calc(-50vw + 1rem + 132px), 0, 0) scale3d(1, 1, 1);
       background: linear-gradient(
         155deg,
-        rgba(15, 118, 110, 0.32) 0%,
-        rgba(13, 148, 136, 0.22) 48%,
-        rgba(17, 94, 89, 0.36) 100%
+        rgba(15, 118, 110, 0.34) 0%,
+        rgba(13, 148, 136, 0.24) 48%,
+        rgba(17, 94, 89, 0.38) 100%
       );
-      backdrop-filter: blur(28px) saturate(220%) brightness(104%);
-      -webkit-backdrop-filter: blur(28px) saturate(220%) brightness(104%);
+      backdrop-filter: blur(22px) saturate(210%) brightness(104%);
+      -webkit-backdrop-filter: blur(22px) saturate(210%) brightness(104%);
       border: none;
       box-shadow:
         0 18px 40px -10px rgba(15, 118, 110, 0.36),
@@ -127,15 +118,13 @@
         inset 0 -2px 5px rgba(15, 118, 110, 0.24);
       user-select: none;
       -webkit-user-select: none;
-      will-change: right, transform, width, height, padding;
+      contain: layout style;
+      will-change: transform, opacity;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
       transition:
-        right 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-        width 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-        height 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-        padding 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-        background 0.38s ease,
-        box-shadow 0.38s ease;
+        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.28s ease;
     }
     .liquid-glass-dock::before {
       content: '';
@@ -149,26 +138,52 @@
         rgba(15, 118, 110, 0.08) 100%
       );
       pointer-events: none;
+      opacity: 1;
+      transition: opacity 0.25s ease;
     }
-    .liquid-glass-dock.dock-collapsed {
-      right: 1rem;
-      transform: translateX(0) translateZ(0);
+    /* GPU-composited circular bubble layer that crossfades in without layout reflow */
+    .dock-bubble-bg {
+      position: absolute;
+      right: 0;
+      bottom: 8px;
       width: 44px;
       height: 44px;
-      padding: 0;
+      border-radius: 9999px;
       background: linear-gradient(
         155deg,
-        rgba(13, 148, 136, 0.92) 0%,
-        rgba(15, 118, 110, 0.98) 100%
+        rgba(13, 148, 136, 0.94) 0%,
+        rgba(15, 118, 110, 0.99) 100%
       );
-      border: none;
       box-shadow:
         0 12px 26px -6px rgba(15, 118, 110, 0.52),
         0 4px 12px -2px rgba(15, 23, 42, 0.22),
         inset 0 -2px 4px rgba(13, 79, 74, 0.42);
+      opacity: 0;
+      transform: scale3d(0.45, 0.45, 1);
+      pointer-events: none;
+      will-change: transform, opacity;
+      transition:
+        opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.38s cubic-bezier(0.34, 1.45, 0.64, 1);
     }
-    .liquid-glass-dock.dock-collapsed:active {
-      transform: translateX(0) scale(0.88) translateZ(0);
+    .liquid-glass-dock.dock-collapsed {
+      transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+      background: transparent !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: none !important;
+      pointer-events: none;
+    }
+    .liquid-glass-dock.dock-collapsed::before {
+      opacity: 0;
+    }
+    .liquid-glass-dock.dock-collapsed .dock-bubble-bg {
+      opacity: 1;
+      transform: scale3d(1, 1, 1);
+      pointer-events: auto;
+    }
+    .liquid-glass-dock.dock-collapsed .dock-bubble-bg:active {
+      transform: scale3d(0.88, 0.88, 1);
     }
     .dock-expanded-layer {
       display: flex;
@@ -178,39 +193,48 @@
       width: 100%;
       height: 100%;
       opacity: 1;
-      transform: scale(1);
+      transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+      will-change: transform, opacity;
       transition:
-        opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1) 0.14s,
-        transform 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+        opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1) 0.10s,
+        transform 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.04s;
     }
     .liquid-glass-dock.dock-collapsed .dock-expanded-layer {
       opacity: 0;
-      transform: scale(0.72);
+      transform: translate3d(96px, 0, 0) scale3d(0.22, 0.68, 1);
       pointer-events: none;
       transition:
         opacity 0.14s ease,
-        transform 0.22s ease;
+        transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
     }
     .dock-collapsed-layer {
       position: absolute;
-      inset: 0;
+      right: 0;
+      bottom: 8px;
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
       display: flex;
       align-items: center;
       justify-content: center;
       opacity: 0;
-      transform: scale(0.55) rotate(-90deg);
+      transform: scale3d(0.45, 0.45, 1) rotate(-75deg);
       pointer-events: none;
+      will-change: transform, opacity;
       transition:
-        opacity 0.16s ease,
-        transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+        opacity 0.14s ease,
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .liquid-glass-dock.dock-collapsed .dock-collapsed-layer {
       opacity: 1;
-      transform: scale(1) rotate(0deg);
+      transform: scale3d(1, 1, 1) rotate(0deg);
       pointer-events: auto;
       transition:
-        opacity 0.26s ease 0.16s,
-        transform 0.44s cubic-bezier(0.34, 1.45, 0.64, 1) 0.10s;
+        opacity 0.22s ease 0.12s,
+        transform 0.40s cubic-bezier(0.34, 1.48, 0.64, 1) 0.08s;
+    }
+    .liquid-glass-dock.dock-collapsed .dock-collapsed-layer:active {
+      transform: scale3d(0.88, 0.88, 1);
     }
     html.dark .liquid-glass-dock {
       background: linear-gradient(
@@ -225,12 +249,23 @@
         0 8px 20px -2px rgba(20, 184, 166, 0.30),
         inset 0 -2px 5px rgba(0, 0, 0, 0.48);
     }
+    html.dark .liquid-glass-dock.dock-collapsed {
+      background: transparent !important;
+      box-shadow: none !important;
+    }
     html.dark .liquid-glass-dock::before {
       background: linear-gradient(
         180deg,
         rgba(255, 255, 255, 0.16) 0%,
         rgba(20, 184, 166, 0.06) 45%,
         rgba(0, 0, 0, 0) 100%
+      );
+    }
+    html.dark .dock-bubble-bg {
+      background: linear-gradient(
+        155deg,
+        rgba(20, 184, 166, 0.90) 0%,
+        rgba(15, 118, 110, 0.96) 100%
       );
     }
     html.dark .liquid-glass-dock.dock-collapsed {
@@ -349,6 +384,10 @@
       background-color: rgba(255, 255, 255, 0.78) !important;
       backdrop-filter: blur(14px) saturate(150%);
       -webkit-backdrop-filter: blur(14px) saturate(150%);
+    }
+    #controls-bar-section {
+      position: relative;
+      z-index: 35;
     }
     html.dark header, html.dark footer {
       background-color: rgba(43, 45, 49, 0.86) !important;
@@ -557,17 +596,6 @@
       background-color: rgba(11, 28, 26, 0.65) !important;
     }
     html.xmas .bg-slate-100 { background-color: rgba(22, 51, 45, 0.72) !important; }
-      position: absolute;
-      width: 4.5px;
-      height: 4.5px;
-      border-radius: 9999px;
-      background: #fef9c3;
-      box-shadow:
-        0 0 6px 2px rgba(253, 224, 71, 0.75),
-        0 0 14px 4px rgba(245, 158, 11, 0.32);
-      animation: xmasBulbGlow var(--twinkle-dur, 3.2s) ease-in-out infinite;
-      animation-delay: var(--twinkle-delay, 0s);
-    }
     html.xmas, html.xmas body {
       background:
         radial-gradient(circle at 82% 8%, rgba(254, 249, 195, 0.16) 0%, transparent 28%),
@@ -588,10 +616,6 @@
     }
     html.xmas #xmas-winter-backdrop {
       display: block;
-    }
-    html.xmas header, html.xmas main, html.xmas footer {
-      position: relative;
-      z-index: 10;
     }
     html.xmas header {
       z-index: 45;
@@ -656,11 +680,121 @@
     html.xmas .text-amber-950, html.xmas .text-amber-900, html.xmas .text-amber-800 {
       color: #fecaca !important;
     }
-    html.xmas #btn-night-mode {
+    html.xmas #theme-select {
       background: linear-gradient(135deg, rgba(20, 83, 45, 0.85), rgba(153, 27, 27, 0.72)) !important;
       border-color: rgba(250, 204, 21, 0.55) !important;
       color: #fef08a !important;
       box-shadow: 0 0 14px -2px rgba(250, 204, 21, 0.25) !important;
+    }
+    html.xmas #theme-select-chevron {
+      color: #fef08a !important;
+    }
+    #theme-dropdown-menu {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border: 1px solid rgba(203, 213, 225, 0.9);
+      box-shadow: 0 14px 32px -6px rgba(15, 23, 42, 0.18), 0 4px 10px -2px rgba(15, 23, 42, 0.08);
+    }
+    html.dark #theme-dropdown-menu {
+      background: rgba(35, 37, 42, 0.94) !important;
+      border-color: rgba(82, 86, 94, 0.85) !important;
+      box-shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.68) !important;
+    }
+    html.xmas #theme-dropdown-menu {
+      background: linear-gradient(165deg, rgba(16, 44, 36, 0.96) 0%, rgba(11, 28, 25, 0.97) 100%) !important;
+      border-color: rgba(250, 204, 21, 0.45) !important;
+      box-shadow: 0 18px 40px -6px rgba(0, 0, 0, 0.82), 0 0 18px -2px rgba(250, 204, 21, 0.22) !important;
+    }
+    .theme-opt-btn {
+      color: #334155;
+    }
+    .theme-opt-btn:hover {
+      background-color: rgba(241, 245, 249, 0.9);
+    }
+    .theme-opt-btn.is-selected {
+      background-color: rgba(204, 251, 241, 0.75);
+      color: #0f766e;
+      font-weight: 700;
+    }
+    /* Sleek Custom Filter Dropdown Menus (Member & Duty Filters) */
+    .custom-filter-menu {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(203, 213, 225, 0.95);
+      box-shadow: 0 20px 44px -10px rgba(15, 23, 42, 0.22), 0 6px 16px -4px rgba(15, 23, 42, 0.08);
+    }
+    html.dark .custom-filter-menu {
+      background: rgba(35, 37, 42, 0.96) !important;
+      border-color: rgba(82, 86, 94, 0.9) !important;
+      box-shadow: 0 22px 48px -10px rgba(0, 0, 0, 0.75) !important;
+    }
+    html.xmas .custom-filter-menu {
+      background: linear-gradient(165deg, rgba(16, 44, 36, 0.97) 0%, rgba(11, 28, 25, 0.98) 100%) !important;
+      border-color: rgba(250, 204, 21, 0.45) !important;
+      box-shadow: 0 22px 48px -10px rgba(0, 0, 0, 0.85), 0 0 20px -2px rgba(250, 204, 21, 0.22) !important;
+    }
+    .custom-filter-opt {
+      color: #1e293b;
+    }
+    .custom-filter-opt:hover {
+      background-color: rgba(241, 245, 249, 0.95);
+    }
+    .custom-filter-opt.is-selected {
+      background-color: rgba(204, 251, 241, 0.75);
+      color: #0f766e;
+      font-weight: 700;
+    }
+    html.dark .custom-filter-opt {
+      color: #dbdee1;
+    }
+    html.dark .custom-filter-opt:hover {
+      background-color: rgba(56, 58, 64, 0.9);
+    }
+    html.dark .custom-filter-opt.is-selected {
+      background-color: rgba(20, 184, 166, 0.24);
+      color: #5eead4;
+    }
+    html.xmas .custom-filter-opt {
+      color: #ecfdf5;
+    }
+    html.xmas .custom-filter-opt:hover {
+      background-color: rgba(22, 101, 52, 0.38);
+    }
+    html.xmas .custom-filter-opt.is-selected {
+      background: linear-gradient(135deg, rgba(185, 28, 28, 0.45), rgba(20, 83, 45, 0.55));
+      color: #fef08a;
+    }
+    .custom-filter-list::-webkit-scrollbar {
+      width: 5px;
+    }
+    .custom-filter-list::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-filter-list::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+    html.dark .theme-opt-btn {
+      color: #dbdee1;
+    }
+    html.dark .theme-opt-btn:hover {
+      background-color: rgba(56, 58, 64, 0.85);
+    }
+    html.dark .theme-opt-btn.is-selected {
+      background-color: rgba(20, 184, 166, 0.22);
+      color: #5eead4;
+    }
+    html.xmas .theme-opt-btn {
+      color: #ecfdf5;
+    }
+    html.xmas .theme-opt-btn:hover {
+      background-color: rgba(22, 101, 52, 0.35);
+    }
+    html.xmas .theme-opt-btn.is-selected {
+      background: linear-gradient(135deg, rgba(185, 28, 28, 0.45), rgba(20, 83, 45, 0.55));
+      color: #fef08a;
     }
     @keyframes xmasEqBar {
       0%, 100% { transform: scaleY(0.35); }
@@ -754,6 +888,11 @@
       ) !important;
     }
     html.xmas .liquid-glass-dock.dock-collapsed {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    html.xmas .dock-bubble-bg {
       background:
         radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.55) 0%, rgba(254, 202, 202, 0.22) 18%, transparent 42%),
         radial-gradient(circle at 38% 35%, #ef4444 0%, #dc2626 42%, #991b1b 78%, #450a0a 100%) !important;
@@ -767,7 +906,7 @@
       overflow: visible !important;
     }
     /* Metallic Gold Ornament Crown Cap & Hanging Ring on Top */
-    html.xmas .liquid-glass-dock.dock-collapsed::before {
+    html.xmas .dock-bubble-bg::before {
       content: '' !important;
       position: absolute !important;
       top: -6px !important;
@@ -783,7 +922,7 @@
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.55) !important;
       pointer-events: none;
     }
-    html.xmas .liquid-glass-dock.dock-collapsed::after {
+    html.xmas .dock-bubble-bg::after {
       content: '' !important;
       position: absolute !important;
       top: -11px !important;
@@ -898,6 +1037,104 @@
         width: 145px;
         height: 56px;
       }
+    }
+
+    /* Cinematic Theme Switcher Transition Overlay */
+    #theme-transition-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: none;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      contain: strict;
+    }
+    #theme-transition-overlay.is-active {
+      display: flex;
+    }
+    #theme-transition-backdrop {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      will-change: opacity;
+      transform: translateZ(0);
+      transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #theme-transition-overlay.is-active #theme-transition-backdrop {
+      opacity: 1;
+    }
+    #theme-transition-overlay.is-fading #theme-transition-backdrop {
+      opacity: 0;
+      transition: opacity 0.36s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @keyframes themeHeroPopZoom {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 0, 0) scale3d(0.22, 0.22, 1) rotate(-5deg);
+      }
+      36% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale3d(1.08, 1.08, 1) rotate(1deg);
+      }
+      60% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale3d(0.97, 0.97, 1) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(0, 0, 0) scale3d(2.4, 2.4, 1) rotate(0deg);
+      }
+    }
+    @keyframes themeRingPulse {
+      0% {
+        opacity: 0.8;
+        transform: translate3d(0, 0, 0) scale3d(0.35, 0.35, 1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(0, 0, 0) scale3d(2.2, 2.2, 1);
+      }
+    }
+    .theme-hero-stage {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      will-change: transform, opacity;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      animation: themeHeroPopZoom 0.86s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .theme-hero-ring {
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      border-radius: 9999px;
+      pointer-events: none;
+      will-change: transform, opacity;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      animation: themeRingPulse 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    /* Temporarily suspend expensive backdrop-filter repaints during theme switch for 120fps smoothness */
+    html.is-theme-switching #controls-bar-section,
+    html.is-theme-switching #mobile-filter-summary-bar,
+    html.is-theme-switching #duty-grid article,
+    html.is-theme-switching #view-matrix > div.bg-white,
+    html.is-theme-switching #meeting-rules-grid > div,
+    html.is-theme-switching #view-meetings > div.bg-white,
+    html.is-theme-switching #monthly-grid > div.bg-white,
+    html.is-theme-switching header,
+    html.is-theme-switching footer,
+    html.is-theme-switching .liquid-glass-dock,
+    html.is-theme-switching .liquid-glass-pill {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      transition: none !important;
     }
   </style>
   <script>
@@ -1201,6 +1438,12 @@
     </svg>
   </div>
 
+  <!-- Cinematic Theme Transition Overlay -->
+  <div id="theme-transition-overlay" aria-hidden="true">
+    <div id="theme-transition-backdrop"></div>
+    <div id="theme-transition-stage"></div>
+  </div>
+
   <!-- Top Navigation & Brand Header -->
   <header id="app-header" class="sticky top-0 z-40 w-full bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm overflow-visible">
     <audio id="xmas-bg-audio" src="./xmas-bg.mp3" loop preload="auto" class="hidden"></audio>
@@ -1290,22 +1533,41 @@
             <span id="lbl-admin-btn" class="truncate">Member View</span>
           </button>
 
-          <button id="btn-open-share" type="button" class="w-full sm:w-auto justify-center flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl sm:rounded-lg text-[11px] sm:text-xs font-semibold border border-teal-200 bg-teal-50 hover:bg-teal-100 text-teal-800 transition truncate">
-            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+          <button id="btn-open-share" type="button" class="w-full sm:w-auto justify-center flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl sm:rounded-lg text-[11px] sm:text-xs font-semibold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition truncate" title="Share Dashboard">
+            <svg class="w-3.5 h-3.5 shrink-0 text-teal-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
             <span id="lbl-share-btn" class="truncate">Share</span>
           </button>
 
-          <button id="btn-open-sync" type="button" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">
-            <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span id="lbl-sync-btn">Local / Sheet Sync</span>
+          <button id="btn-open-sync" type="button" class="w-full sm:w-auto justify-center flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-xl sm:rounded-lg text-[11px] sm:text-xs font-semibold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition truncate" title="Google Sheets Live Sync">
+            <span id="sync-dot" class="w-2 h-2 rounded-full bg-teal-500 shrink-0"></span>
+            <span id="lbl-sync-btn" class="truncate">Sheet Synced</span>
           </button>
 
-          <div class="relative w-full sm:w-auto">
-            <button id="btn-night-mode" type="button" class="w-full sm:w-auto justify-center flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl sm:rounded-lg text-[11px] sm:text-xs font-semibold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition truncate" title="Toggle Night Mode">
-              <span id="night-mode-icon" class="shrink-0">🌙</span>
-              <span id="lbl-night-mode" class="truncate">Night</span>
+          <div id="theme-picker-wrapper" class="relative w-full sm:w-auto">
+            <button id="theme-select" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Select Theme" title="Select Theme" class="w-full sm:w-auto flex items-center justify-between gap-1.5 pl-2 sm:pl-2.5 pr-2 py-1.5 rounded-xl sm:rounded-lg text-[11px] sm:text-xs font-semibold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-teal-600 truncate">
+              <span id="theme-select-label" class="truncate">☀️ Light</span>
+              <svg id="theme-select-chevron" class="w-3 h-3 shrink-0 text-slate-500 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+              </svg>
             </button>
-            <!-- Hanging Golden Bell Music Toggle Below Theme Button -->
+
+            <!-- Custom Sleek Theme Popover Menu -->
+            <div id="theme-dropdown-menu" role="listbox" class="hidden absolute right-0 top-[calc(100%+6px)] z-50 w-36 rounded-2xl p-1.5 space-y-0.5 animate-fade">
+              <button type="button" role="option" data-theme-val="light" class="theme-opt-btn w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer">
+                <span class="flex items-center gap-2 truncate"><span>☀️</span><span id="theme-opt-lbl-light">Light</span></span>
+                <span class="theme-opt-check text-[11px] font-extrabold opacity-0">&#10003;</span>
+              </button>
+              <button type="button" role="option" data-theme-val="dark" class="theme-opt-btn w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer">
+                <span class="flex items-center gap-2 truncate"><span>🌙</span><span id="theme-opt-lbl-dark">Night</span></span>
+                <span class="theme-opt-check text-[11px] font-extrabold opacity-0">&#10003;</span>
+              </button>
+              <button type="button" role="option" data-theme-val="xmas" class="theme-opt-btn w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer">
+                <span class="flex items-center gap-2 truncate"><span>🎄</span><span id="theme-opt-lbl-xmas">Xmas</span></span>
+                <span class="theme-opt-check text-[11px] font-extrabold opacity-0">&#10003;</span>
+              </button>
+            </div>
+
+            <!-- Hanging Golden Bell Music Toggle Below Theme Dropdown -->
             <button id="btn-xmas-music" type="button" class="hidden z-30 transition-colors cursor-pointer" title="Toggle Christmas Music" aria-label="Toggle Christmas Music">
               <span id="xmas-music-icon" class="text-[13px] leading-none select-none">🔔</span>
             </button>
@@ -1380,7 +1642,7 @@
     <div id="mobile-controls-backdrop" class="hidden fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs sm:hidden transition-opacity touch-none"></div>
 
     <!-- Top Control Bar -->
-    <section id="controls-bar-section" class="hidden sm:block fixed inset-x-3 bottom-24 z-50 sm:static sm:inset-auto sm:z-auto liquid-glass-sheet sm:bg-white rounded-3xl sm:rounded-2xl border border-slate-200 shadow-2xl sm:shadow-sm p-4 sm:p-5 space-y-3.5 sm:space-y-4 max-h-[82vh] overflow-y-auto overscroll-contain sm:max-h-none sm:overflow-visible animate-fade">
+    <section id="controls-bar-section" class="hidden sm:block fixed inset-x-3 bottom-24 z-50 sm:static sm:inset-auto sm:z-30 liquid-glass-sheet sm:bg-white rounded-3xl sm:rounded-2xl border border-slate-200 shadow-2xl sm:shadow-sm p-4 sm:p-5 space-y-3.5 sm:space-y-4 max-h-[82vh] overflow-y-auto overscroll-contain sm:max-h-none sm:overflow-visible animate-fade">
       <!-- Mobile Sheet Header -->
       <div class="flex sm:hidden items-center justify-between pb-2.5 border-b border-slate-200/70">
         <div class="flex items-center gap-2">
@@ -1423,21 +1685,35 @@
 
       <!-- Row 2: Equal-Sized Side-by-Side Member & Duty Filters -->
       <div class="pt-3 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 items-end">
-        <div class="space-y-1.5">
-          <label for="member-select" id="lbl-member-filter" class="block text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Find My Duty:
-          </label>
-          <div class="relative w-full">
-            <select id="member-select" class="w-full h-10 appearance-none pl-3.5 pr-9 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600 cursor-pointer">
+        <div id="member-filter-wrapper" class="relative space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="member-select-trigger" id="lbl-member-filter" class="block text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Find My Duty:
+            </label>
+            <button type="button" id="btn-clear-member-filter" class="hidden text-[11px] font-semibold text-teal-700 hover:text-teal-900 cursor-pointer">
+              &times; Clear
+            </button>
+          </div>
+          <button id="member-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" class="w-full h-10 flex items-center justify-between gap-2 pl-3.5 pr-3 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 hover:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-600 transition cursor-pointer">
+            <span id="member-select-display" class="truncate text-left">All Lab Members (22)</span>
+            <svg id="member-select-chevron" class="w-4 h-4 shrink-0 text-slate-500 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+
+          <!-- Custom Neat Member Popover List -->
+          <div id="member-dropdown-menu" role="listbox" class="hidden custom-filter-menu absolute left-0 right-0 top-[calc(100%+6px)] z-[60] rounded-2xl overflow-hidden animate-fade">
+            <div class="p-2 border-b border-slate-200/70">
+              <div class="relative">
+                <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+                <input id="member-search-input" type="text" placeholder="Search member name..." class="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50/80 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600" />
+              </div>
+            </div>
+            <div id="member-dropdown-list" class="custom-filter-list max-h-64 overflow-y-auto p-1.5 space-y-0.5">
               <!-- Populated dynamically -->
-            </select>
-            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
             </div>
           </div>
         </div>
 
-        <div id="duty-filter-bar" class="space-y-1.5">
+        <div id="duty-filter-bar" class="relative space-y-1.5">
           <!-- Populated dynamically -->
         </div>
       </div>
@@ -1647,6 +1923,7 @@
 
   <!-- Mobile Floating Liquid Glass Dock -->
   <div id="mobile-liquid-dock" class="sm:hidden liquid-glass-dock z-40" role="toolbar" aria-label="Mobile quick controls">
+    <div class="dock-bubble-bg" aria-hidden="true"></div>
     <div class="dock-expanded-layer">
       <button id="btn-mobile-nav-fab" type="button" class="liquid-glass-pill flex-1 h-full px-3 rounded-full flex items-center justify-center gap-1.5 text-xs font-extrabold cursor-pointer min-w-0">
         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -3435,20 +3712,29 @@
       if (themeMeta) {
         themeMeta.setAttribute('content', isXmas ? '#0d1f1e' : (isDarkActive ? '#2b2d31' : '#ffffff'));
       }
-      const nightIcon = document.getElementById('night-mode-icon');
-      const nightLbl = document.getElementById('lbl-night-mode');
-      if (nightIcon && nightLbl) {
-        if (state.themeMode === 'light') {
-          nightIcon.textContent = '☀️';
-          nightLbl.textContent = t.lightMode;
-        } else if (state.themeMode === 'dark') {
-          nightIcon.textContent = '🌙';
-          nightLbl.textContent = t.nightMode;
-        } else {
-          nightIcon.textContent = '🎄';
-          nightLbl.textContent = t.xmasMode;
-        }
+      const themeSelect = document.getElementById('theme-select');
+      const themeSelectLabel = document.getElementById('theme-select-label');
+      const themeMap = {
+        light: `☀️ ${t.lightMode}`,
+        dark: `🌙 ${t.nightMode}`,
+        xmas: `🎄 ${t.xmasMode}`
+      };
+      if (themeSelectLabel) {
+        themeSelectLabel.textContent = themeMap[state.themeMode] || themeMap.light;
       }
+      const optLblLight = document.getElementById('theme-opt-lbl-light');
+      const optLblDark = document.getElementById('theme-opt-lbl-dark');
+      const optLblXmas = document.getElementById('theme-opt-lbl-xmas');
+      if (optLblLight) optLblLight.textContent = t.lightMode;
+      if (optLblDark) optLblDark.textContent = t.nightMode;
+      if (optLblXmas) optLblXmas.textContent = t.xmasMode;
+      document.querySelectorAll('.theme-opt-btn').forEach(btn => {
+        const isSelected = btn.dataset.themeVal === state.themeMode;
+        btn.classList.toggle('is-selected', isSelected);
+        btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+        const chk = btn.querySelector('.theme-opt-check');
+        if (chk) chk.classList.toggle('opacity-0', !isSelected);
+      });
       const musicIcon = document.getElementById('xmas-music-icon');
       const musicBtnEl = document.getElementById('btn-xmas-music');
       if (musicIcon) {
@@ -3541,19 +3827,46 @@
       if (mobSheetDone) mobSheetDone.textContent = isZh ? '套用並關閉' : 'Apply & Close';
 
       const activeMembers = getActiveMembers();
-      const sel = document.getElementById('member-select');
-      const prevVal = state.selectedMember;
+      const memberDisplayEl = document.getElementById('member-select-display');
+      const memberTriggerEl = document.getElementById('member-select-trigger');
+      const clearMemberBtn = document.getElementById('btn-clear-member-filter');
+      const memberSearchInput = document.getElementById('member-search-input');
       const allMembersLabel = isZh ? `全部實驗室成員 (${activeMembers.length} 位)` : `All Lab Members (${activeMembers.length})`;
-      sel.innerHTML = `<option value="ALL">${allMembersLabel}</option>` +
-        activeMembers.map(m => `<option value="${m.id}">${formatMemberName(m)}</option>`).join('');
-      sel.value = prevVal;
+
+      if (memberSearchInput) {
+        memberSearchInput.placeholder = isZh ? '搜尋成員英文或中文姓名...' : 'Search member name...';
+      }
+
+      if (memberDisplayEl && memberTriggerEl) {
+        if (state.selectedMember === 'ALL') {
+          memberDisplayEl.textContent = allMembersLabel;
+          memberTriggerEl.className = 'w-full h-10 flex items-center justify-between gap-2 pl-3.5 pr-3 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 hover:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-600 transition cursor-pointer';
+          if (clearMemberBtn) clearMemberBtn.classList.add('hidden');
+        } else {
+          const selMemberObj = activeMembers.find(m => m.id === state.selectedMember);
+          memberDisplayEl.textContent = selMemberObj ? formatMemberName(selMemberObj) : allMembersLabel;
+          memberTriggerEl.className = 'w-full h-10 flex items-center justify-between gap-2 pl-3.5 pr-3 rounded-xl border border-teal-300 bg-teal-50 text-sm font-bold text-teal-900 focus:outline-none focus:ring-2 focus:ring-teal-600 transition cursor-pointer';
+          if (clearMemberBtn) {
+            clearMemberBtn.innerHTML = `&times; ${isZh ? '清除篩選' : 'Clear'}`;
+            clearMemberBtn.classList.remove('hidden');
+          }
+        }
+      }
+
+      if (typeof renderMemberDropdownList === 'function') {
+        renderMemberDropdownList(memberSearchInput ? memberSearchInput.value : '');
+      }
 
       const dutyFilterBar = document.getElementById('duty-filter-bar');
       const balDuties = getBalancedDuties();
+      const activeDutyObj = state.selectedDuty !== 'ALL' ? balDuties.find(d => d.id === state.selectedDuty) : null;
+      const dutyDisplayLabel = activeDutyObj
+        ? `${state.isAdmin ? `${activeDutyObj.id} • ` : ''}${isZh ? activeDutyObj.title_zh : activeDutyObj.title_en}`
+        : (isZh ? `全部值日項目 (${balDuties.length} 項)` : `All Duties (${balDuties.length})`);
 
       dutyFilterBar.innerHTML = `
         <div class="flex items-center justify-between gap-2">
-          <label for="duty-select-dropdown" class="block text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <label for="duty-select-trigger" class="block text-xs font-semibold uppercase tracking-wider text-slate-500">
             ${isZh ? '依值日項目篩選：' : 'Filter by Duty:'}
           </label>
           ${state.selectedDuty !== 'ALL' ? `
@@ -3562,30 +3875,61 @@
             </button>
           ` : ''}
         </div>
-        <div class="relative w-full">
-          <select id="duty-select-dropdown" class="w-full h-10 appearance-none pl-3.5 pr-9 rounded-xl border text-sm font-semibold transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-teal-600 ${
-            state.selectedDuty !== 'ALL'
-              ? 'bg-teal-50 text-teal-900 border-teal-300'
-              : 'bg-white text-slate-800 border-slate-300'
-          }">
-            <option value="ALL" ${state.selectedDuty === 'ALL' ? 'selected' : ''}>${isZh ? `全部值日項目 (${balDuties.length} 項)` : `All Duties (${balDuties.length})`}</option>
+        <button id="duty-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" class="w-full h-10 flex items-center justify-between gap-2 pl-3.5 pr-3 rounded-xl border text-sm font-semibold transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-teal-600 ${
+          state.selectedDuty !== 'ALL'
+            ? 'bg-teal-50 text-teal-900 border-teal-300 font-bold'
+            : 'bg-white text-slate-800 border-slate-300 hover:border-teal-500'
+        }">
+          <span class="truncate text-left">${dutyDisplayLabel}</span>
+          <svg id="duty-select-chevron" class="w-4 h-4 shrink-0 text-slate-500 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+
+        <!-- Custom Neat Duty Popover List -->
+        <div id="duty-dropdown-menu" role="listbox" class="hidden custom-filter-menu absolute left-0 right-0 top-[calc(100%+6px)] z-[60] rounded-2xl overflow-hidden animate-fade">
+          <div class="custom-filter-list max-h-64 overflow-y-auto p-1.5 space-y-0.5">
+            <button type="button" data-duty-opt="ALL" class="custom-filter-opt w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${state.selectedDuty === 'ALL' ? 'is-selected' : ''}">
+              <span class="truncate">${isZh ? `全部值日項目 (${balDuties.length} 項)` : `All Duties (${balDuties.length})`}</span>
+              <span class="text-xs font-extrabold shrink-0 ${state.selectedDuty === 'ALL' ? 'opacity-100' : 'opacity-0'}">&#10003;</span>
+            </button>
+            <div class="my-1 border-t border-slate-200/70"></div>
             ${balDuties.map(d => {
               const label = isZh ? d.title_zh : d.title_en;
-              const prefix = state.isAdmin ? `${d.id} • ` : '';
-              return `<option value="${d.id}" ${state.selectedDuty === d.id ? 'selected' : ''}>${prefix}${label}</option>`;
+              const isSel = state.selectedDuty === d.id;
+              return `
+                <button type="button" data-duty-opt="${d.id}" class="custom-filter-opt w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer ${isSel ? 'is-selected' : ''}">
+                  <span class="flex items-center gap-2 min-w-0">
+                    ${state.isAdmin ? `<span class="px-1.5 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200 text-[10px] font-bold shrink-0">${d.id}</span>` : `<span class="w-1.5 h-1.5 rounded-full bg-teal-500 shrink-0"></span>`}
+                    <span class="truncate text-left">${label}</span>
+                  </span>
+                  <span class="text-xs font-extrabold shrink-0 ${isSel ? 'opacity-100' : 'opacity-0'}">&#10003;</span>
+                </button>
+              `;
             }).join('')}
-          </select>
-          <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
           </div>
         </div>
       `;
 
-      const dutySelectEl = document.getElementById('duty-select-dropdown');
-      if (dutySelectEl) {
-        dutySelectEl.addEventListener('change', (e) => {
-          state.selectedDuty = e.target.value;
-          renderAll();
+      const dutyTriggerEl = document.getElementById('duty-select-trigger');
+      const dutyMenuEl = document.getElementById('duty-dropdown-menu');
+      const dutyChevronEl = document.getElementById('duty-select-chevron');
+      if (dutyTriggerEl && dutyMenuEl) {
+        dutyTriggerEl.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const willOpen = dutyMenuEl.classList.contains('hidden');
+          if (typeof closeAllFilterDropdowns === 'function') closeAllFilterDropdowns();
+          if (willOpen) {
+            dutyMenuEl.classList.remove('hidden');
+            dutyTriggerEl.setAttribute('aria-expanded', 'true');
+            if (dutyChevronEl) dutyChevronEl.classList.add('rotate-180');
+          }
+        });
+        dutyMenuEl.querySelectorAll('[data-duty-opt]').forEach(optBtn => {
+          optBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.selectedDuty = optBtn.dataset.dutyOpt;
+            if (typeof closeAllFilterDropdowns === 'function') closeAllFilterDropdowns();
+            renderAll();
+          });
         });
       }
       const clearDutyBtn = document.getElementById('btn-clear-duty-filter');
@@ -4874,17 +5218,36 @@
 
     function renderAll() {
       try { renderHeaderAndControls(); } catch (e) { console.error('Header render error:', e); }
-      try { renderRosterView(); } catch (e) { console.error('Roster render error:', e); }
-      try { renderMatrixView(); } catch (e) { console.error('Matrix render error:', e); }
-      try { renderMeetingsView(); } catch (e) { console.error('Meetings render error:', e); }
-      try { renderMonthlyView(); } catch (e) { console.error('Monthly render error:', e); }
+      try {
+        if (state.activeTab === 'roster') renderRosterView();
+        else if (state.activeTab === 'matrix') renderMatrixView();
+        else if (state.activeTab === 'meetings') renderMeetingsView();
+        else if (state.activeTab === 'monthly') renderMonthlyView();
+      } catch (e) { console.error('Active view render error:', e); }
+    }
+
+    function updateMobileNavLabels() {
+      const resolvedNavLabels = {
+        roster: getNavLabel('roster'),
+        matrix: getNavLabel('matrix'),
+        meetings: getNavLabel('meetings'),
+        monthly: getNavLabel('monthly')
+      };
+      const activeTitle = resolvedNavLabels[state.activeTab] || resolvedNavLabels.roster;
+      const mobNavFabLbl = document.getElementById('lbl-mobile-nav-fab');
+      if (mobNavFabLbl) mobNavFabLbl.textContent = activeTitle;
+      const mobSectionSummary = document.getElementById('mobile-summary-section');
+      if (mobSectionSummary) mobSectionSummary.textContent = activeTitle;
     }
 
     // =========================================================================
     // 7. EVENT LISTENERS & INITIALIZATION
     // =========================================================================
     function switchTab(tabName) {
+      if (state.activeTab === tabName) return;
       state.activeTab = tabName;
+
+      // 1. Immediately update tab highlights and show target panel for zero-latency visual response
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const isTarget = btn.dataset.tab === tabName;
         btn.classList.toggle('active', isTarget);
@@ -4915,11 +5278,25 @@
           checkMark.classList.toggle('hidden', !isTarget);
         }
       });
+
       ['roster', 'matrix', 'meetings', 'monthly'].forEach(id => {
         const el = document.getElementById(`view-${id}`);
         if (el) el.classList.toggle('hidden', id !== tabName);
       });
-      renderHeaderAndControls();
+
+      updateMobileNavLabels();
+
+      // 2. Render only the newly activated view on the next animation frame
+      window.requestAnimationFrame(() => {
+        try {
+          if (tabName === 'roster') renderRosterView();
+          else if (tabName === 'matrix') renderMatrixView();
+          else if (tabName === 'meetings') renderMeetingsView();
+          else if (tabName === 'monthly') renderMonthlyView();
+        } catch (e) {
+          console.error('Tab view render error:', e);
+        }
+      });
     }
 
     function setMobileDockCollapsed(collapsed) {
@@ -5097,15 +5474,182 @@
         safeSetStorage('nba_lab_lang', 'zh');
         renderAll();
       });
-      document.getElementById('btn-night-mode').addEventListener('click', () => {
-        const order = ['light', 'dark', 'xmas'];
-        const nextMode = order[(order.indexOf(state.themeMode) + 1) % order.length];
-        state.themeMode = nextMode;
-        state.darkMode = nextMode === 'dark' || nextMode === 'xmas';
-        safeSetStorage('nba_lab_theme_mode', nextMode);
-        safeSetStorage('nba_lab_dark_mode', state.darkMode ? 'true' : 'false');
-        renderHeaderAndControls();
-      });
+
+      const themeTriggerBtn = document.getElementById('theme-select');
+      const themeMenuEl = document.getElementById('theme-dropdown-menu');
+      const themeChevronEl = document.getElementById('theme-select-chevron');
+      let themeTransitionTimer = null;
+      let themeFadeTimer = null;
+
+      const playThemeTransition = (targetMode, onMidpointSwitch) => {
+        const overlay = document.getElementById('theme-transition-overlay');
+        const backdrop = document.getElementById('theme-transition-backdrop');
+        const stage = document.getElementById('theme-transition-stage');
+        if (!overlay || !backdrop || !stage) {
+          onMidpointSwitch();
+          return;
+        }
+        clearTimeout(themeTransitionTimer);
+        clearTimeout(themeFadeTimer);
+        document.documentElement.classList.add('is-theme-switching');
+        overlay.classList.remove('is-active', 'is-fading');
+        void overlay.offsetWidth;
+
+        if (targetMode === 'xmas') {
+          backdrop.style.background = 'radial-gradient(circle at 50% 50%, rgba(16, 48, 39, 0.95) 0%, rgba(6, 18, 18, 0.99) 100%)';
+          stage.innerHTML = `
+            <div class="theme-hero-stage">
+              <div class="theme-hero-ring" style="border: 2.5px solid rgba(253, 224, 71, 0.7);"></div>
+              <svg viewBox="0 0 180 200" class="w-40 h-44 sm:w-48 sm:h-52" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="xmasTreeTier1" x1="90" y1="30" x2="90" y2="85" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#34d399"/>
+                    <stop offset="100%" stop-color="#059669"/>
+                  </linearGradient>
+                  <linearGradient id="xmasTreeTier2" x1="90" y1="65" x2="90" y2="128" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#10b981"/>
+                    <stop offset="100%" stop-color="#047857"/>
+                  </linearGradient>
+                  <linearGradient id="xmasTreeTier3" x1="90" y1="104" x2="90" y2="170" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#059669"/>
+                    <stop offset="100%" stop-color="#064e3b"/>
+                  </linearGradient>
+                  <radialGradient id="xmasStarGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(90 22) scale(26)">
+                    <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
+                    <stop offset="55%" stop-color="#facc15" stop-opacity="0.35"/>
+                    <stop offset="100%" stop-color="#facc15" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <circle cx="90" cy="22" r="26" fill="url(#xmasStarGlow)"/>
+                <rect x="78" y="164" width="24" height="22" rx="4" fill="#78350f"/>
+                <path d="M90 96 L32 166 C30 168 32 171 35 171 L145 171 C148 171 150 168 148 166 L90 96 Z" fill="url(#xmasTreeTier3)"/>
+                <path d="M90 60 L44 124 C42 126 44 129 47 129 L133 129 C136 129 138 126 136 124 L90 60 Z" fill="url(#xmasTreeTier2)"/>
+                <path d="M90 28 L58 82 C56 84 58 87 61 87 L119 87 C122 87 124 84 122 82 L90 28 Z" fill="url(#xmasTreeTier1)"/>
+                <path d="M64 78 Q90 90 116 78" stroke="#fde047" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="4 3"/>
+                <path d="M50 118 Q90 134 130 118" stroke="#fde047" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="4 3"/>
+                <path d="M38 158 Q90 176 142 158" stroke="#fde047" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="4 3"/>
+                <circle cx="76" cy="72" r="4.5" fill="#ef4444"/>
+                <circle cx="104" cy="76" r="4" fill="#fef08a"/>
+                <circle cx="66" cy="112" r="5" fill="#38bdf8"/>
+                <circle cx="92" cy="106" r="4.5" fill="#ef4444"/>
+                <circle cx="115" cy="114" r="4.5" fill="#facc15"/>
+                <circle cx="56" cy="152" r="5.5" fill="#ef4444"/>
+                <circle cx="84" cy="146" r="5" fill="#fde047"/>
+                <circle cx="110" cy="150" r="5.5" fill="#38bdf8"/>
+                <circle cx="130" cy="156" r="4.5" fill="#ef4444"/>
+                <path d="M90 8 L93.8 16.5 L103 17.5 L96 23.6 L98 32.5 L90 27.8 L82 32.5 L84 23.6 L77 17.5 L86.2 16.5 Z" fill="#fef08a" stroke="#f59e0b" stroke-width="1"/>
+              </svg>
+            </div>
+          `;
+        } else if (targetMode === 'dark') {
+          backdrop.style.background = 'radial-gradient(circle at 50% 50%, rgba(30, 34, 42, 0.95) 0%, rgba(15, 17, 21, 0.99) 100%)';
+          stage.innerHTML = `
+            <div class="theme-hero-stage">
+              <div class="theme-hero-ring" style="border: 2.5px solid rgba(94, 234, 212, 0.6);"></div>
+              <svg viewBox="0 0 140 140" class="w-32 h-32 sm:w-36 sm:h-36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="nightMoonGrad" x1="25" y1="20" x2="115" y2="120" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#99f6e4"/>
+                    <stop offset="55%" stop-color="#2dd4bf"/>
+                    <stop offset="100%" stop-color="#0284c7"/>
+                  </linearGradient>
+                </defs>
+                <g transform="translate(-8, -4)">
+                  <path d="M88 22 C60 26, 40 50, 42 79 C44 107, 68 128, 96 126 C104 125.5, 111 123, 117 119 C96 118, 78 101, 76 79 C74 56, 90 36, 112 32 C105 25, 97 21.5, 88 22 Z" fill="url(#nightMoonGrad)"/>
+                  <circle cx="105" cy="52" r="3" fill="#fef08a"/>
+                  <circle cx="116" cy="74" r="2.2" fill="#99f6e4"/>
+                  <circle cx="96" cy="84" r="2.5" fill="#fef08a"/>
+                </g>
+              </svg>
+            </div>
+          `;
+        } else {
+          backdrop.style.background = 'radial-gradient(circle at 50% 50%, rgba(240, 253, 250, 0.95) 0%, rgba(224, 242, 254, 0.99) 100%)';
+          stage.innerHTML = `
+            <div class="theme-hero-stage">
+              <div class="theme-hero-ring" style="border: 2.5px solid rgba(20, 184, 166, 0.6);"></div>
+              <svg viewBox="0 0 140 140" class="w-32 h-32 sm:w-36 sm:h-36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="lightSunGrad" x1="42" y1="42" x2="98" y2="98" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#fde047"/>
+                    <stop offset="55%" stop-color="#f59e0b"/>
+                    <stop offset="100%" stop-color="#0d9488"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="70" cy="70" r="28" fill="url(#lightSunGrad)"/>
+                <g stroke="#f59e0b" stroke-width="4.5" stroke-linecap="round">
+                  <line x1="70" y1="18" x2="70" y2="31"/>
+                  <line x1="70" y1="109" x2="70" y2="122"/>
+                  <line x1="18" y1="70" x2="31" y2="70"/>
+                  <line x1="109" y1="70" x2="122" y2="70"/>
+                  <line x1="33.2" y1="33.2" x2="42.4" y2="42.4"/>
+                  <line x1="97.6" y1="97.6" x2="106.8" y2="106.8"/>
+                  <line x1="106.8" y1="33.2" x2="97.6" y2="42.4"/>
+                  <line x1="42.4" y1="97.6" x2="33.2" y2="106.8"/>
+                </g>
+              </svg>
+            </div>
+          `;
+        }
+
+        requestAnimationFrame(() => {
+          overlay.classList.add('is-active');
+        });
+
+        // Apply the underlying theme right at peak zoom-in when the screen is covered
+        themeTransitionTimer = setTimeout(() => {
+          onMidpointSwitch();
+          requestAnimationFrame(() => {
+            overlay.classList.add('is-fading');
+          });
+        }, 340);
+
+        themeFadeTimer = setTimeout(() => {
+          overlay.classList.remove('is-active', 'is-fading');
+          document.documentElement.classList.remove('is-theme-switching');
+          stage.innerHTML = '';
+        }, 880);
+      };
+
+      const closeThemeMenu = () => {
+        if (!themeMenuEl) return;
+        themeMenuEl.classList.add('hidden');
+        if (themeTriggerBtn) themeTriggerBtn.setAttribute('aria-expanded', 'false');
+        if (themeChevronEl) themeChevronEl.classList.remove('rotate-180');
+      };
+      if (themeTriggerBtn && themeMenuEl) {
+        themeTriggerBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const willOpen = themeMenuEl.classList.contains('hidden');
+          if (willOpen) {
+            themeMenuEl.classList.remove('hidden');
+            themeTriggerBtn.setAttribute('aria-expanded', 'true');
+            if (themeChevronEl) themeChevronEl.classList.add('rotate-180');
+          } else {
+            closeThemeMenu();
+          }
+        });
+        document.querySelectorAll('.theme-opt-btn').forEach(optBtn => {
+          optBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const nextMode = optBtn.dataset.themeVal;
+            closeThemeMenu();
+            if (nextMode === state.themeMode) return;
+            playThemeTransition(nextMode, () => {
+              state.themeMode = nextMode;
+              state.darkMode = nextMode === 'dark' || nextMode === 'xmas';
+              safeSetStorage('nba_lab_theme_mode', nextMode);
+              safeSetStorage('nba_lab_dark_mode', state.darkMode ? 'true' : 'false');
+              renderHeaderAndControls();
+            });
+          });
+        });
+        document.addEventListener('click', (e) => {
+          if (!e.target.closest('#theme-picker-wrapper')) {
+            closeThemeMenu();
+          }
+        });
+      }
 
       // Christmas MP3 Background Audio Player (plays ./xmas-bg.mp3 only in Xmas mode)
       window.syncXmasMusic = function() {
@@ -5373,13 +5917,124 @@
           renderAll();
         }
       });
-      const memberSelectEl = document.getElementById('member-select');
-      if (memberSelectEl) {
-        memberSelectEl.addEventListener('change', (e) => {
-          state.selectedMember = e.target.value;
+
+      window.closeAllFilterDropdowns = function() {
+        const mMenu = document.getElementById('member-dropdown-menu');
+        const mTrig = document.getElementById('member-select-trigger');
+        const mChev = document.getElementById('member-select-chevron');
+        if (mMenu) mMenu.classList.add('hidden');
+        if (mTrig) mTrig.setAttribute('aria-expanded', 'false');
+        if (mChev) mChev.classList.remove('rotate-180');
+
+        const dMenu = document.getElementById('duty-dropdown-menu');
+        const dTrig = document.getElementById('duty-select-trigger');
+        const dChev = document.getElementById('duty-select-chevron');
+        if (dMenu) dMenu.classList.add('hidden');
+        if (dTrig) dTrig.setAttribute('aria-expanded', 'false');
+        if (dChev) dChev.classList.remove('rotate-180');
+      };
+
+      window.renderMemberDropdownList = function(queryText = '') {
+        const listEl = document.getElementById('member-dropdown-list');
+        if (!listEl) return;
+        const isZh = state.lang === 'zh';
+        const activeMembers = getActiveMembers();
+        const q = (queryText || '').trim().toLowerCase();
+        const filtered = q
+          ? activeMembers.filter(m =>
+              (m.en && m.en.toLowerCase().includes(q)) ||
+              (m.zh && m.zh.toLowerCase().includes(q))
+            )
+          : activeMembers;
+
+        const allLabel = isZh ? `全部實驗室成員 (${activeMembers.length} 位)` : `All Lab Members (${activeMembers.length})`;
+        const isAllSel = state.selectedMember === 'ALL';
+
+        let html = '';
+        if (!q) {
+          html += `
+            <button type="button" data-member-opt="ALL" class="custom-filter-opt w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${isAllSel ? 'is-selected' : ''}">
+              <span class="truncate">${allLabel}</span>
+              <span class="text-xs font-extrabold shrink-0 ${isAllSel ? 'opacity-100' : 'opacity-0'}">&#10003;</span>
+            </button>
+            <div class="my-1 border-t border-slate-200/70"></div>
+          `;
+        }
+
+        if (filtered.length === 0) {
+          html += `<div class="px-3 py-4 text-center text-xs text-slate-400">${isZh ? '找不到相符的成員' : 'No matching member found'}</div>`;
+        } else {
+          html += filtered.map(m => {
+            const isSel = state.selectedMember === m.id;
+            const roleCfg = ROLE_CONFIG[getMemberRole(m)] || ROLE_CONFIG["Master's Student"];
+            return `
+              <button type="button" data-member-opt="${m.id}" class="custom-filter-opt w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer ${isSel ? 'is-selected' : ''}">
+                <span class="flex items-center gap-2 min-w-0">
+                  <span class="w-1.5 h-1.5 rounded-full shrink-0 ${roleCfg.dot}"></span>
+                  <span class="truncate font-semibold">${formatMemberName(m)}</span>
+                </span>
+                <span class="flex items-center gap-1.5 shrink-0">
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold border ${roleCfg.badge}">${isZh ? roleCfg.zh : roleCfg.en}</span>
+                  <span class="text-xs font-extrabold ${isSel ? 'opacity-100' : 'opacity-0'}">&#10003;</span>
+                </span>
+              </button>
+            `;
+          }).join('');
+        }
+
+        listEl.innerHTML = html;
+        listEl.querySelectorAll('[data-member-opt]').forEach(optBtn => {
+          optBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.selectedMember = optBtn.dataset.memberOpt;
+            const sInput = document.getElementById('member-search-input');
+            if (sInput) sInput.value = '';
+            closeAllFilterDropdowns();
+            renderAll();
+          });
+        });
+      };
+
+      const memberTriggerEl = document.getElementById('member-select-trigger');
+      const memberMenuEl = document.getElementById('member-dropdown-menu');
+      const memberChevronEl = document.getElementById('member-select-chevron');
+      const memberSearchEl = document.getElementById('member-search-input');
+      const clearMemberBtnEl = document.getElementById('btn-clear-member-filter');
+
+      if (memberTriggerEl && memberMenuEl) {
+        memberTriggerEl.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const willOpen = memberMenuEl.classList.contains('hidden');
+          closeAllFilterDropdowns();
+          if (willOpen) {
+            if (memberSearchEl) memberSearchEl.value = '';
+            renderMemberDropdownList('');
+            memberMenuEl.classList.remove('hidden');
+            memberTriggerEl.setAttribute('aria-expanded', 'true');
+            if (memberChevronEl) memberChevronEl.classList.add('rotate-180');
+            if (memberSearchEl && window.innerWidth >= 640) {
+              setTimeout(() => memberSearchEl.focus(), 40);
+            }
+          }
+        });
+      }
+      if (memberSearchEl) {
+        memberSearchEl.addEventListener('click', (e) => e.stopPropagation());
+        memberSearchEl.addEventListener('input', (e) => {
+          renderMemberDropdownList(e.target.value);
+        });
+      }
+      if (clearMemberBtnEl) {
+        clearMemberBtnEl.addEventListener('click', () => {
+          state.selectedMember = 'ALL';
           renderAll();
         });
       }
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#member-filter-wrapper') && !e.target.closest('#duty-filter-bar')) {
+          closeAllFilterDropdowns();
+        }
+      });
       // Swap Duties & Meetings Modal Listeners
       document.getElementById('btn-open-swap').addEventListener('click', () => openSwapModal());
       const swapMobileBtn = document.getElementById('btn-open-swap-mobile');
@@ -5521,6 +6176,7 @@
       const shareInput = document.getElementById('share-url-input');
       const shareGasBaseBox = document.getElementById('share-gas-base-box');
       const shareGasBaseInput = document.getElementById('share-gas-base-input');
+      const openShareBtn = document.getElementById('btn-open-share');
 
       const isHostedOnGasExec = () => {
         const href = window.location.href;
@@ -5542,110 +6198,136 @@
         }
       };
 
-      document.getElementById('btn-open-share').addEventListener('click', () => {
-        if (!state.isAdmin || isHostedOnGasExec()) {
-          shareGasBaseBox.classList.add('hidden');
-          shareInput.value = computeMemberShareUrl(window.location.href);
-        } else {
-          shareGasBaseBox.classList.remove('hidden');
-          shareGasBaseInput.value = state.gasUrl || '';
-          shareInput.value = computeMemberShareUrl(state.gasUrl);
-        }
-        shareModal.classList.remove('hidden');
-        shareModal.classList.add('flex');
-      });
+      if (openShareBtn && shareModal && shareInput) {
+        openShareBtn.addEventListener('click', () => {
+          if (!state.isAdmin || isHostedOnGasExec()) {
+            if (shareGasBaseBox) shareGasBaseBox.classList.add('hidden');
+            shareInput.value = computeMemberShareUrl(window.location.href);
+          } else {
+            if (shareGasBaseBox) shareGasBaseBox.classList.remove('hidden');
+            if (shareGasBaseInput) shareGasBaseInput.value = state.gasUrl || '';
+            shareInput.value = computeMemberShareUrl(state.gasUrl);
+          }
+          shareModal.classList.remove('hidden');
+          shareModal.classList.add('flex');
+        });
+      }
 
-      shareGasBaseInput.addEventListener('input', () => {
-        const val = shareGasBaseInput.value.trim();
-        state.gasUrl = val;
-        safeSetStorage('nba_lab_gas_url', val);
-        shareInput.value = computeMemberShareUrl(val);
-      });
+      if (shareGasBaseInput && shareInput) {
+        shareGasBaseInput.addEventListener('input', () => {
+          const val = shareGasBaseInput.value.trim();
+          state.gasUrl = val;
+          safeSetStorage('nba_lab_gas_url', val);
+          shareInput.value = computeMemberShareUrl(val);
+        });
+      }
 
-      document.getElementById('btn-copy-share').addEventListener('click', () => {
-        shareInput.select();
-        shareInput.setSelectionRange(0, 99999);
-        try {
-          document.execCommand('copy');
-        } catch (_) {
-          if (navigator.clipboard) navigator.clipboard.writeText(shareInput.value);
-        }
-        showToast(state.lang === 'zh' ? '已複製成員分享連結！' : 'Member share link copied!');
-      });
+      const copyShareBtn = document.getElementById('btn-copy-share');
+      if (copyShareBtn && shareInput) {
+        copyShareBtn.addEventListener('click', () => {
+          shareInput.select();
+          shareInput.setSelectionRange(0, 99999);
+          try {
+            document.execCommand('copy');
+          } catch (_) {
+            if (navigator.clipboard) navigator.clipboard.writeText(shareInput.value);
+          }
+          showToast(state.lang === 'zh' ? '已複製成員分享連結！' : 'Member share link copied!');
+        });
+      }
 
-      document.getElementById('btn-close-share').addEventListener('click', () => {
-        shareModal.classList.add('hidden');
-        shareModal.classList.remove('flex');
-      });
-      shareModal.addEventListener('click', (e) => {
-        if (e.target === shareModal) {
+      const closeShareBtn = document.getElementById('btn-close-share');
+      if (closeShareBtn && shareModal) {
+        closeShareBtn.addEventListener('click', () => {
           shareModal.classList.add('hidden');
           shareModal.classList.remove('flex');
-        }
-      });
+        });
+      }
+      if (shareModal) {
+        shareModal.addEventListener('click', (e) => {
+          if (e.target === shareModal) {
+            shareModal.classList.add('hidden');
+            shareModal.classList.remove('flex');
+          }
+        });
+      }
 
       const modal = document.getElementById('sync-modal');
       const urlInput = document.getElementById('gas-url-input');
       const logoUrlInput = document.getElementById('logo-url-input');
       const feedback = document.getElementById('sync-feedback');
+      const openSyncBtn = document.getElementById('btn-open-sync');
 
-      document.getElementById('btn-open-sync').addEventListener('click', () => {
-        if (!state.isAdmin) {
-          showToast(state.lang === 'zh' ? '請先解鎖管理員模式以修改同步設定' : 'Unlock Admin Edit Mode to change sync settings');
-          return;
-        }
-        urlInput.value = state.gasUrl;
-        if (logoUrlInput) logoUrlInput.value = state.logoUrl;
-        feedback.classList.add('hidden');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      });
-      document.getElementById('btn-close-sync').addEventListener('click', () => {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      });
-      modal.addEventListener('click', (e) => {
-        if (e.target === modal) {
-          modal.classList.add('hidden');
-          modal.classList.remove('flex');
-        }
-      });
-      document.getElementById('btn-save-gas').addEventListener('click', () => {
-        state.gasUrl = urlInput.value.trim();
-        safeSetStorage('nba_lab_gas_url', state.gasUrl);
-        if (logoUrlInput) {
-          state.logoUrl = logoUrlInput.value.trim();
-          safeSetStorage('nba_lab_logo_url', state.logoUrl);
-        }
-        renderAll();
-        pushFullStateToCloud();
-        if (state.gasUrl) {
-          pullFromGas();
-        } else {
-          feedback.className = 'rounded-xl p-3 text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
-          feedback.textContent = 'Saved settings & synced.';
-          feedback.classList.remove('hidden');
-        }
-      });
-      document.getElementById('btn-disconnect-gas').addEventListener('click', () => {
-        state.gasUrl = '';
-        safeRemoveStorage('nba_lab_gas_url');
-        urlInput.value = '';
-        renderHeaderAndControls();
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-        showToast('Switched to Local Storage mode');
-      });
-
-      renderAll();
-      if (isAppsScriptEnv() || state.gasUrl) {
-        pullFromGas(true);
-        // Auto-refresh from Google Sheet every 30s and whenever returning to the app
-        setInterval(() => pullFromGas(true), 30000);
-        document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible') pullFromGas(true);
+      if (openSyncBtn && modal) {
+        openSyncBtn.addEventListener('click', () => {
+          if (!state.isAdmin) {
+            showToast(state.lang === 'zh' ? '請先解鎖管理員模式以修改同步設定' : 'Unlock Admin Edit Mode to change sync settings');
+            return;
+          }
+          if (urlInput) urlInput.value = state.gasUrl;
+          if (logoUrlInput) logoUrlInput.value = state.logoUrl;
+          if (feedback) feedback.classList.add('hidden');
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
         });
       }
+
+      const closeSyncBtn = document.getElementById('btn-close-sync');
+      if (closeSyncBtn && modal) {
+        closeSyncBtn.addEventListener('click', () => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        });
+      }
+      if (modal) {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+          }
+        });
+      }
+
+      const saveGasBtn = document.getElementById('btn-save-gas');
+      if (saveGasBtn) {
+        saveGasBtn.addEventListener('click', () => {
+          const val = urlInput ? urlInput.value.trim() : '';
+          const logoVal = logoUrlInput ? logoUrlInput.value.trim() : '';
+          state.gasUrl = val;
+          safeSetStorage('nba_lab_gas_url', val);
+          if (logoVal) {
+            state.logoUrl = logoVal;
+            safeSetStorage('nba_lab_logo_url', logoVal);
+          }
+          renderAll();
+          pushFullStateToCloud();
+          if (val) {
+            pullFromGas(false);
+          } else if (feedback) {
+            feedback.className = 'rounded-xl p-3 text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
+            feedback.textContent = 'Saved locally.';
+            feedback.classList.remove('hidden');
+          }
+        });
+      }
+
+      const disconnectGasBtn = document.getElementById('btn-disconnect-gas');
+      if (disconnectGasBtn) {
+        disconnectGasBtn.addEventListener('click', () => {
+          state.gasUrl = '';
+          safeRemoveStorage('nba_lab_gas_url');
+          if (urlInput) urlInput.value = '';
+          renderAll();
+          if (feedback) {
+            feedback.className = 'rounded-xl p-3 text-xs font-medium bg-slate-100 text-slate-700';
+            feedback.textContent = 'Switched to local browser storage mode.';
+            feedback.classList.remove('hidden');
+          }
+        });
+      }
+
+      renderAll();
+      pullFromGas(true);
     }
 
     document.addEventListener('DOMContentLoaded', initApp);
