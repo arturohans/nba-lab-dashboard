@@ -3047,6 +3047,8 @@
       meetingRuleOverrides: safeParseJSON(safeGetStorage('nba_lab_meeting_rules'), {}),
       meetingHeaderOverrides: safeParseJSON(safeGetStorage('nba_lab_meeting_header'), {}),
       navLabelOverrides: safeParseJSON(safeGetStorage('nba_lab_nav_labels'), {}),
+      homeAnnouncement: safeParseJSON(safeGetStorage('nba_lab_home_announcement'), { title_en: '', title_zh: '', body_en: '', body_zh: '', updatedAt: '' }),
+      editingHomeAnnouncement: false,
       monthlyOverrides: safeParseJSON(safeGetStorage('nba_lab_monthly'), {}),
       truckOverrides: safeParseJSON(safeGetStorage('nba_lab_trucks'), {}),
       trashRuleOverrides: safeParseJSON(safeGetStorage('nba_lab_trash_rules'), {}),
@@ -3149,6 +3151,7 @@
         meetingRuleOverrides: state.meetingRuleOverrides,
         meetingHeaderOverrides: state.meetingHeaderOverrides,
         navLabelOverrides: state.navLabelOverrides,
+        homeAnnouncement: state.homeAnnouncement,
         monthlyOverrides: state.monthlyOverrides,
         truckOverrides: state.truckOverrides,
         trashRuleOverrides: state.trashRuleOverrides,
@@ -3202,6 +3205,16 @@
       if (data.navLabelOverrides && typeof data.navLabelOverrides === 'object') {
         state.navLabelOverrides = data.navLabelOverrides;
         safeSetStorage('nba_lab_nav_labels', JSON.stringify(state.navLabelOverrides));
+      }
+      if (data.homeAnnouncement && typeof data.homeAnnouncement === 'object') {
+        state.homeAnnouncement = {
+          title_en: data.homeAnnouncement.title_en || '',
+          title_zh: data.homeAnnouncement.title_zh || '',
+          body_en: data.homeAnnouncement.body_en || '',
+          body_zh: data.homeAnnouncement.body_zh || '',
+          updatedAt: data.homeAnnouncement.updatedAt || ''
+        };
+        safeSetStorage('nba_lab_home_announcement', JSON.stringify(state.homeAnnouncement));
       }
       if (data.monthlyOverrides && typeof data.monthlyOverrides === 'object') {
         state.monthlyOverrides = data.monthlyOverrides;
@@ -5364,6 +5377,16 @@
           : 'No scheduled pickup on Sunday. Sort recyclables in transparent bags.';
       }
 
+      // Resolve custom admin announcement (or fallback to daily trash pickup reminder)
+      const ann = state.homeAnnouncement || {};
+      const customBody = isZh
+        ? (ann.body_zh || ann.body_en || '').trim()
+        : (ann.body_en || ann.body_zh || '').trim();
+      const customTitle = isZh
+        ? (ann.title_zh || ann.title_en || '').trim()
+        : (ann.title_en || ann.title_zh || '').trim();
+      const hasCustomAnnouncement = Boolean(customBody);
+
       // Personal member card content
       const selectedMemberObj = state.selectedMember !== 'ALL'
         ? activeMembers.find(m => m.id === state.selectedMember)
@@ -5510,65 +5533,65 @@
           ${personalCardHtml}
         </div>
 
-        <!-- 3 Calm At-a-Glance Status Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4">
-          <!-- Card 1: Weekly Duty Completion -->
-          <div class="home-glass-card bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 flex flex-col justify-between space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">
-                ${isZh ? '本週值日進度' : 'Weekly Duty Progress'}
+          <!-- Card 3: Admin Lab Announcement / Today's Pickup Reminder -->
+          <div class="home-glass-card bg-white rounded-2xl border ${hasCustomAnnouncement ? 'border-amber-300 ring-1 ring-amber-200/70' : 'border-slate-200'} shadow-xs p-4 sm:p-5 flex flex-col justify-between space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider ${hasCustomAnnouncement ? 'text-amber-800' : 'text-slate-500'} flex items-center gap-1.5">
+                ${hasCustomAnnouncement ? '<span>&#128226;</span>' : ''}
+                <span>${hasCustomAnnouncement
+                  ? (customTitle || (isZh ? '實驗室公告' : 'Lab Announcement'))
+                  : (isZh ? '今日清運與實驗室提醒' : 'Reminders & Announcements')}</span>
               </span>
-              <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-extrabold">
-                ${pctDone}%
-              </span>
-            </div>
-            <div>
-              <div class="text-lg font-extrabold text-slate-900">
-                ${isZh ? `${completedCount} / ${balDuties.length} 項已完成` : `${completedCount} of ${balDuties.length} Completed`}
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${hasCustomAnnouncement ? `
+                  <span class="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[10px] font-extrabold">
+                    ${isZh ? '公告' : 'Notice'}
+                  </span>
+                ` : `
+                  <span class="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
+                    ${todayKey}
+                  </span>
+                `}
+                ${state.isAdmin && !state.editingHomeAnnouncement ? `
+                  <button type="button" onclick="toggleHomeAnnouncementEditor(true)" class="px-2 py-0.5 rounded-lg bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-800 text-[11px] font-bold transition cursor-pointer" title="${isZh ? '編輯實驗室公告' : 'Edit Announcement'}">
+                    &#9998; ${isZh ? '編輯' : 'Edit'}
+                  </button>
+                ` : ''}
               </div>
-              <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden mt-2">
-                <div class="h-full bg-teal-600 rounded-full transition-all duration-500" style="width: ${pctDone}%"></div>
-              </div>
             </div>
-          </div>
 
-          <!-- Card 2: Next Upcoming Lab Meeting -->
-          <div class="home-glass-card bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 flex flex-col justify-between space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">
-                ${isZh ? '近期實驗室會議' : 'Upcoming Lab Meeting'}
-              </span>
-              ${nextMtg ? `
-                <span class="px-2.5 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-800 text-xs font-bold">
-                  ${nextMtg.date.slice(5)} • ${nextMtg.time}
-                </span>
-              ` : ''}
-            </div>
-            ${nextMtg ? `
-              <div>
-                <div class="text-sm font-extrabold text-slate-900">
-                  ${formatMeetingTypeLabel(nextMtg.type, isZh)}
+            ${state.isAdmin && state.editingHomeAnnouncement ? `
+              <div class="space-y-2 pt-1 animate-fade">
+                <input id="home-ann-title-input" type="text" value="${(isZh ? (ann.title_zh || '') : (ann.title_en || '')).replace(/"/g, '&quot;')}" placeholder="${isZh ? '公告標題（選填，例：實驗室重要通知）' : 'Heading (optional, e.g., Lab Notice)'}" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600" />
+                <textarea id="home-ann-body-input" rows="3" placeholder="${isZh ? '輸入要向全體成員發布的公告內容（留空則顯示每日垃圾清運提醒）...' : 'Write an announcement for all lab members (leave empty to show daily trash pickup reminder)...'}" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-teal-600">${isZh ? (ann.body_zh || ann.body_en || '') : (ann.body_en || ann.body_zh || '')}</textarea>
+                <div class="flex items-center justify-between gap-1.5 pt-0.5">
+                  ${hasCustomAnnouncement ? `
+                    <button type="button" onclick="clearHomeAnnouncement()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-rose-700 hover:bg-rose-50 transition cursor-pointer">
+                      ${isZh ? '清除公告' : 'Clear'}
+                    </button>
+                  ` : '<span></span>'}
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="toggleHomeAnnouncementEditor(false)" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-600 transition cursor-pointer">
+                      ${isZh ? '取消' : 'Cancel'}
+                    </button>
+                    <button type="button" onclick="saveHomeAnnouncement()" class="px-3 py-1 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-bold shadow-2xs transition cursor-pointer">
+                      ${isZh ? '發布公告' : 'Publish'}
+                    </button>
+                  </div>
                 </div>
-                <p class="text-xs text-slate-600 truncate mt-0.5">
-                  ${isZh ? '報告者：' : 'Presenters:'} ${nextMtg.presenters.join(', ')}
-                </p>
               </div>
-            ` : ''}
-          </div>
-
-          <!-- Card 3: Today's Trash & Facility Reminder -->
-          <div class="home-glass-card bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 flex flex-col justify-between space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">
-                ${isZh ? '今日清運提醒' : "Today's Pickup Reminder"}
-              </span>
-              <span class="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
-                ${todayKey}
-              </span>
-            </div>
-            <p class="text-xs font-semibold text-slate-700 leading-relaxed">
-              ${todayTrashTip}
-            </p>
+            ` : `
+              <div class="space-y-1">
+                <p class="text-xs font-semibold ${hasCustomAnnouncement ? 'text-slate-900' : 'text-slate-700'} leading-relaxed whitespace-pre-line break-words">
+                  ${hasCustomAnnouncement ? customBody : todayTrashTip}
+                </p>
+                ${hasCustomAnnouncement ? `
+                  <p class="text-[11px] text-slate-400 pt-1 border-t border-slate-100 truncate">
+                    ${isZh ? `今日清運 (${todayKey})：` : `Pickup (${todayKey}):`} ${todayTrashTip}
+                  </p>
+                ` : ''}
+              </div>
+            `}
           </div>
         </div>
 
@@ -5613,6 +5636,69 @@
       state.selectedMember = memberId || 'ALL';
       safeSetStorage('nba_lab_saved_member', state.selectedMember);
       renderAll();
+    }
+
+    function toggleHomeAnnouncementEditor(open) {
+      if (!state.isAdmin) return;
+      state.editingHomeAnnouncement = Boolean(open);
+      renderHomeView();
+      if (state.editingHomeAnnouncement) {
+        const bodyEl = document.getElementById('home-ann-body-input');
+        if (bodyEl) bodyEl.focus();
+      }
+    }
+
+    function saveHomeAnnouncement() {
+      if (!state.isAdmin) return;
+      const isZh = state.lang === 'zh';
+      const titleInput = document.getElementById('home-ann-title-input');
+      const bodyInput = document.getElementById('home-ann-body-input');
+      const titleVal = titleInput ? titleInput.value.trim() : '';
+      const bodyVal = bodyInput ? bodyInput.value.trim() : '';
+
+      const nextAnn = {
+        title_en: state.homeAnnouncement.title_en || '',
+        title_zh: state.homeAnnouncement.title_zh || '',
+        body_en: state.homeAnnouncement.body_en || '',
+        body_zh: state.homeAnnouncement.body_zh || '',
+        updatedAt: new Date().toISOString()
+      };
+
+      if (!bodyVal) {
+        nextAnn.title_en = '';
+        nextAnn.title_zh = '';
+        nextAnn.body_en = '';
+        nextAnn.body_zh = '';
+      } else if (isZh) {
+        nextAnn.title_zh = titleVal;
+        nextAnn.body_zh = bodyVal;
+        if (!nextAnn.title_en) nextAnn.title_en = titleVal;
+        if (!nextAnn.body_en) nextAnn.body_en = bodyVal;
+      } else {
+        nextAnn.title_en = titleVal;
+        nextAnn.body_en = bodyVal;
+        if (!nextAnn.title_zh) nextAnn.title_zh = titleVal;
+        if (!nextAnn.body_zh) nextAnn.body_zh = bodyVal;
+      }
+
+      state.homeAnnouncement = nextAnn;
+      state.editingHomeAnnouncement = false;
+      safeSetStorage('nba_lab_home_announcement', JSON.stringify(state.homeAnnouncement));
+      renderHomeView();
+      pushFullStateToCloud();
+      showToast(bodyVal
+        ? (isZh ? '已發布首頁實驗室公告' : 'Lab announcement published to Home')
+        : (isZh ? '已恢復顯示每日清運提醒' : 'Restored default daily pickup reminder'));
+    }
+
+    function clearHomeAnnouncement() {
+      if (!state.isAdmin) return;
+      state.homeAnnouncement = { title_en: '', title_zh: '', body_en: '', body_zh: '', updatedAt: '' };
+      state.editingHomeAnnouncement = false;
+      safeSetStorage('nba_lab_home_announcement', JSON.stringify(state.homeAnnouncement));
+      renderHomeView();
+      pushFullStateToCloud();
+      showToast(state.lang === 'zh' ? '已清除公告並恢復清運提醒' : 'Announcement cleared');
     }
 
     function renderAll() {
