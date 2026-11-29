@@ -1273,6 +1273,12 @@
       overflow: visible;
     }
       @media (max-width: 639px) {
+      #main-workspace:has(#controls-bar-section:not(.hidden)) {
+        z-index: auto;
+      }
+      #main-workspace:has(#controls-bar-section:not(.hidden)) #mobile-controls-backdrop {
+        z-index: 41;
+      }
       #controls-bar-section :is(#member-filter-wrapper, #duty-filter-bar) {
         position: static;
       }
