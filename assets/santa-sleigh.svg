@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900">
+  <style>@media (prefers-reduced-motion: reduce) { .team { display: none; } }</style>
+  <defs>
+    <g id="deer" fill="#bc885a" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-13 -17 Q-22 -26 -19 -18 L-13 -12 Q-8 -7 4 -13 L12 -22 Q19 -20 20 -25 L13 -29 L9 -27 L6 -20 Q-2 -22 -13 -17Z"/>
+      <path d="M-10 -13l-6 11m9 -11 5 10m7 -12 8 9m-6 -10 9 2" fill="none" stroke="#ac7950" stroke-width="2.5"/>
+      <path d="M12 -28l-3 -8m1 4 -5 -2m8 6 2 -9m-1 5 5 -3" fill="none" stroke="#ead0a2" stroke-width="1.5"/>
+      <path d="m6 -19 5 3" stroke="#db5350" stroke-width="3"/>
+    </g>
+  </defs>
+  <g class="team">
+    <animateMotion dur="52s" repeatCount="indefinite" calcMode="linear"
+      keyPoints="0;1;1;0;0" keyTimes="0;0.48;0.5;0.98;1"
+      path="M-40 735 C240 680 520 775 840 725 C1110 685 1300 740 1490 715"/>
+    <g>
+      <animateTransform attributeName="transform" type="scale" calcMode="discrete" dur="52s"
+        keyTimes="0;0.49;0.99;1" values="1 1;-1 1;1 1;1 1" repeatCount="indefinite"/>
+      <path d="M-68 -12 Q-80 -30 -68 -34 Q-54 -38 -51 -22Z" fill="#91643f"/>
+      <path d="M-54 -17 Q-55 -35 -44 -33 Q-36 -30 -36 -16Z" fill="#c74341"/>
+      <circle cx="-45" cy="-36" r="5" fill="#ebbc94"/>
+      <path d="m-51 -39 4 -9 8 9Z" fill="#dd5149"/><circle cx="-47" cy="-48" r="2" fill="#fff6df"/>
+      <path d="M-48 -36q5 2 9 -1l-3 8q-5 -1 -6 -7Z" fill="#fff6df"/>
+      <path d="M-78 -23q10 6 22 5h22q6 0 10 -8 2 14 -9 17h-30q-10 -1 -15 -14Z" fill="#a83138" stroke="#e7bc72" stroke-width="2"/>
+      <path d="m-65 -8 2 5m22 -5 2 5m-39 0h48q8 0 11 -5" fill="none" stroke="#edcc89" stroke-width="2.5"/>
+      <path d="M-39 -24Q-17 -12 8 -18Q30 -12 54 -18" fill="none" stroke="#e1bf83" stroke-width="1.3"/>
+      <use href="#deer"/><use href="#deer" x="46"/>
+    </g>
+  </g>
+</svg>
