@@ -1272,6 +1272,26 @@
       z-index: 75;
       overflow: visible;
     }
+      @media (max-width: 639px) {
+      #controls-bar-section :is(#member-filter-wrapper, #duty-filter-bar) {
+        position: static;
+      }
+      #controls-bar-section :is(#member-dropdown-menu, #duty-dropdown-menu):not(.hidden) {
+        position: absolute;
+        inset: 12px;
+        height: fit-content;
+        max-height: calc(100% - 24px);
+        margin: auto 0;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 12px 32px rgba(15, 23, 42, .32);
+      }
+      #controls-bar-section .custom-filter-list {
+        min-height: 0;
+        overscroll-behavior: contain;
+      }
+      #member-search-input { font-size: 16px; }
+    }
   </style>
   <script>
     // Apply saved dark/xmas mode & theme-color immediately before first paint to prevent white flash on iOS
