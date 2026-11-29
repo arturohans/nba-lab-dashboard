@@ -5356,7 +5356,11 @@
       const homeEl = document.getElementById('view-home');
       if (!homeEl) return;
       const isZh = state.lang === 'zh';
-      const hour = new Date().getHours();
+      const now = new Date();
+      const hour = now.getHours();
+      const dateLabel = now.toLocaleDateString(isZh ? 'zh-TW' : 'en-US', {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+      });
       const greetings = isZh
         ? ['早安，歡迎回到 NBA 實驗室！', '午安，歡迎回到 NBA 實驗室！', '晚安，歡迎回到 NBA 實驗室！']
         : ['Good morning, NBA Lab!', 'Good afternoon, NBA Lab!', 'Good evening, NBA Lab!'];
@@ -5530,10 +5534,7 @@
         <div class="home-glass-card bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-7">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div class="space-y-1">
-              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-bold">
-                <span>${isZh ? `本週週期：${monStr} ~ ${friStr}` : `Active Week: ${monStr} – ${friStr}`}</span>
-                <span class="px-1.5 py-0.2 rounded bg-teal-700 text-white text-[10px]">+${shift}</span>
-              </div>
+              <p class="text-xs font-bold text-teal-700">${dateLabel}</p>
               <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight pt-1">
                 ${greeting}
               </h2>
@@ -5542,6 +5543,10 @@
                   ? '快速查詢您的本週值日工作、實驗室會議日程與日常清運時刻。'
                   : 'Quickly check your weekly lab duty, upcoming seminars, and facility schedules.'}
               </p>
+              <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-[10px] leading-tight font-semibold">
+                <span>${isZh ? `本週週期：${monStr} ~ ${friStr}` : `Active Week: ${monStr} – ${friStr}`}</span>
+                <span class="px-1.5 py-0 rounded bg-teal-700 text-white text-[10px]">+${shift}</span>
+              </div>
             </div>
 
             <!-- Quick Member Selector -->
