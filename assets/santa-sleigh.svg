@@ -1,5 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900">
-  <style>@media (prefers-reduced-motion: reduce) { .team { display: none; } }</style>
+  <style>
+    .resting-team { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .team { display: none; }
+      .resting-team { display: inline; }
+    }
+  </style>
   <defs>
     <radialGradient id="lantern-light">
       <stop stop-color="#fff6ac" stop-opacity=".84"/>
@@ -15,11 +21,12 @@
   </defs>
   <g class="team">
     <animateMotion dur="52s" repeatCount="indefinite" calcMode="linear"
-      keyPoints="0;1;1;0;0" keyTimes="0;0.48;0.5;0.98;1"
+      keyPoints=".5;1;1;0;0;.5" keyTimes="0;.24;.26;.74;.76;1"
       path="M-40 735 C240 680 520 775 840 725 C1110 685 1300 740 1490 715"/>
     <g>
       <animateTransform attributeName="transform" type="scale" calcMode="discrete" dur="52s"
-        keyTimes="0;0.49;0.99;1" values="1 1;-1 1;1 1;1 1" repeatCount="indefinite"/>
+        keyTimes="0;.25;.75;1" values="1 1;-1 1;1 1;1 1" repeatCount="indefinite"/>
+      <g id="sleigh-art" transform="scale(1.45)">
       <path d="M-68 -12 Q-80 -30 -68 -34 Q-54 -38 -51 -22Z" fill="#91643f"/>
       <path d="M-54 -17 Q-55 -35 -44 -33 Q-36 -30 -36 -16Z" fill="#c74341"/>
       <circle cx="-45" cy="-36" r="5" fill="#ebbc94"/>
@@ -28,15 +35,19 @@
       <path d="M-78 -23q10 6 22 5h22q6 0 10 -8 2 14 -9 17h-30q-10 -1 -15 -14Z" fill="#a83138" stroke="#e7bc72" stroke-width="2"/>
       <path d="m-65 -8 2 5m22 -5 2 5m-39 0h48q8 0 11 -5" fill="none" stroke="#edcc89" stroke-width="2.5"/>
       <path d="M-39 -24Q-17 -12 8 -18Q30 -12 54 -18" fill="none" stroke="#e1bf83" stroke-width="1.3"/>
-      <circle cx="-28" cy="-32" r="29" fill="url(#lantern-light)"/>
+      <circle cx="-28" cy="-32" r="36" fill="url(#lantern-light)"/>
       <path d="M-44 -29q7 8 13 -9" fill="none" stroke="#dd6251" stroke-width="5" stroke-linecap="round"/>
       <path d="M-32 -35l2 -4" stroke="#fff4da" stroke-width="3.5"/>
+      <g transform="translate(-29.5 -39) scale(1.35) translate(29.5 39)">
       <path d="M-31 -36q3 -8 6 0" fill="none" stroke="#efd18c" stroke-width="1.3"/>
       <rect x="-32" y="-36" width="8" height="10" rx="2" fill="#ffdb69" stroke="#805127" stroke-width="1.3"/>
       <path d="M-33 -36h10m-10 10h10" stroke="#e4b35d" stroke-width="2" stroke-linecap="round"/>
       <ellipse cx="-28" cy="-31" rx="1.6" ry="3" fill="#fffbe0"/>
+      </g>
       <circle cx="-29.5" cy="-39" r="2" fill="#ffd7a1"/>
       <use href="#deer"/><use href="#deer" x="46"/>
+      </g>
     </g>
   </g>
+  <use class="resting-team" href="#sleigh-art" x="720" y="736"/>
 </svg>
