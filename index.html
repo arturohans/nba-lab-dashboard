@@ -6115,7 +6115,7 @@ body > footer {
             ctx.drawImage(img, (size - drawW) / 2, (size - drawH) / 2, drawW, drawH);
             const dataUrl = canvas.toDataURL('image/png');
             if (appleIcon) appleIcon.href = dataUrl;
-            if (favIcon) favIcon.href = dataUrl;
+            if (favIcon) favIcon.href = logoSrc;
           } catch (_) {
             applyRawHref();
           }
