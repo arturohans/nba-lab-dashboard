@@ -1340,10 +1340,29 @@ html:is(.dark, .xmas) #main-workspace .bg-amber-50\/60 > .text-amber-950 {
 html:is(.dark, .xmas) #main-workspace .bg-amber-50\/60:has(> .text-amber-950) > .text-amber-900 {
   color: var(--pickup-text) !important;
 }
-    @media (max-width: 639px) {
+@media (max-width: 639px) {
   html,
   body {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
     overscroll-behavior-y: none;
+  }
+
+  #app-header,
+  body > footer {
+    flex-shrink: 0;
+  }
+
+  #main-workspace {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+
+  #main-workspace:has(#mobile-controls-backdrop:not(.hidden)) {
+    overflow-y: hidden;
   }
 }
   </style>
@@ -6605,7 +6624,7 @@ html:is(.dark, .xmas) #main-workspace .bg-amber-50\/60:has(> .text-amber-950) > 
         scrollRafPending = true;
         window.requestAnimationFrame(() => {
           scrollRafPending = false;
-          const currentY = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
+          const currentY = Math.max(0, window.scrollY || document.getElementById('main-workspace').scrollTop);
           const delta = Math.abs(currentY - lastScrollY);
           if (!state.mobileFiltersOpen && !state.mobileNavOpen && delta > 6) {
             setMobileDockCollapsed(true);
@@ -6614,7 +6633,7 @@ html:is(.dark, .xmas) #main-workspace .bg-amber-50\/60:has(> .text-amber-950) > 
         });
       };
       window.addEventListener('scroll', handleScrollCollapse, { passive: true });
-      document.addEventListener('scroll', handleScrollCollapse, { passive: true });
+      document.getElementById('main-workspace').addEventListener('scroll', handleScrollCollapse, { passive: true });
 
       document.getElementById('btn-prev-week').addEventListener('click', () => shiftSelectedWeek(-7));
       document.getElementById('btn-next-week').addEventListener('click', () => shiftSelectedWeek(7));
