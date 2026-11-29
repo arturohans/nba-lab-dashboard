@@ -1227,19 +1227,21 @@
       box-shadow: inset 4px 0 var(--notice-edge), 0 3px 12px rgb(0 0 0 / 12%) !important;
     }
     html.dark #view-home .home-announcement.home-glass-card {
-      --notice-bg: #352d45;
+      background: linear-gradient(115deg, rgba(95, 72, 132, .40), rgba(53, 45, 69, .28)) !important;
+      border-color: rgba(191, 154, 243, .64) !important;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, .12) !important;
       --notice-edge: #bf9af3;
       --notice-ink: #f1e5ff;
     }
     html.xmas #view-home .home-announcement.home-glass-card {
       --notice-ink: #fff1c2;
-      background: linear-gradient(105deg, rgba(153, 27, 27, .56), rgba(20, 83, 45, .67)) !important;
+      background: linear-gradient(105deg, rgba(153, 27, 27, .34), rgba(20, 83, 45, .40)) !important;
       border-color: rgba(250, 204, 21, .88) !important;
       box-shadow: 0 0 18px rgba(250, 204, 21, .14) !important;
     }
     .light-reminder-label { display: none; }
     html:not(.dark):not(.xmas) #view-home .home-announcement {
-      --notice-bg: linear-gradient(125deg, rgba(255, 243, 193, .84), rgba(255, 228, 125, .65) 55%, rgba(255, 251, 230, .82));
+      --notice-bg: linear-gradient(125deg, rgba(255, 243, 193, .46), rgba(255, 228, 125, .38) 55%, rgba(255, 251, 230, .42));
       --notice-ink: #27364a;
       --notice-edge: #ffab28;
       box-shadow: 0 5px 16px rgba(124, 87, 22, .08) !important;
