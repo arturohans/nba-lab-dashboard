@@ -1340,6 +1340,12 @@ html:is(.dark, .xmas) #main-workspace .bg-amber-50\/60 > .text-amber-950 {
 html:is(.dark, .xmas) #main-workspace .bg-amber-50\/60:has(> .text-amber-950) > .text-amber-900 {
   color: var(--pickup-text) !important;
 }
+    @media (max-width: 639px) {
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
+}
   </style>
   <script>
     // Apply saved dark/xmas mode & theme-color immediately before first paint to prevent white flash on iOS
