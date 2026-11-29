@@ -5387,7 +5387,6 @@
       // Find next upcoming meeting from today
       const todayStr = formatDate(new Date());
       const allMeetings = MEETING_SCHEDULE.map(getMeetingData).sort((a, b) => a.date.localeCompare(b.date));
-      const nextMtg = allMeetings.find(m => m.date >= todayStr) || allMeetings[0];
 
       // Determine today's trash pickup tip
       const dayIdx = new Date().getDay(); // 0=Sun, 1=Mon...
@@ -5486,48 +5485,17 @@
         `;
       }
 
-      const navCards = [
-        {
-          tab: 'roster',
-          title: getNavLabel('roster'),
-          desc: isZh
-            ? `檢視本週 ${balDuties.length} 項值日分工、勾選完成進度或登記請假代班。`
-            : `Check all ${balDuties.length} weekly duty groups, update status, or log coverage notes.`,
-          badge: isZh ? `${completedCount}/${balDuties.length} 已完成` : `${completedCount}/${balDuties.length} Done`,
-          accent: 'text-teal-700 bg-teal-50 border-teal-200',
-          icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>`
-        },
-        {
-          tab: 'meetings',
-          title: getNavLabel('meetings'),
-          desc: isZh
-            ? '查詢個咪時段、中英文團咪、書報討論順序與會議報告規則。'
-            : 'View Personal, Mandarin & English Group talks, Paper Club & guidelines.',
-          badge: nextMtg ? `${nextMtg.date.slice(5)} ${nextMtg.time}` : '115-1',
-          accent: 'text-sky-700 bg-sky-50 border-sky-200',
-          icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>`
-        },
-        {
-          tab: 'matrix',
-          title: getNavLabel('matrix'),
-          desc: isZh
-            ? `全實驗室 ${activeMembers.length} 位成員名冊、常規職務與下週輪替預覽。`
-            : `Full ${activeMembers.length}-member roster, base assignments, and next-week preview.`,
-          badge: isZh ? `${activeMembers.length} 位成員` : `${activeMembers.length} Members`,
-          accent: 'text-indigo-700 bg-indigo-50 border-indigo-200',
-          icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>`
-        },
-        {
-          tab: 'monthly',
-          title: getNavLabel('monthly'),
-          desc: isZh
-            ? '化學廢液清運、冰箱定期除霜及校內外垃圾車時刻表。'
-            : 'Chemical waste disposal, freezer defrosting & campus garbage truck times.',
-          badge: isZh ? '定期時刻表' : 'Schedules',
-          accent: 'text-amber-800 bg-amber-50 border-amber-200',
-          icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>`
+      const currentTime = now.toTimeString().slice(0, 5);
+      const upcoming = allMeetings.flatMap(m => {
+        const slots = [{ date: m.date, time: m.time, type: m.type }];
+        if (m.nextDate && (m.nextDate !== m.date || m.nextTime !== m.time)) {
+          slots.push({ date: m.nextDate, time: m.nextTime, type: m.type });
         }
-      ];
+        return slots;
+      }).filter(m => /^\d{4}-\d{2}-\d{2}$/.test(m.date) && /^\d{2}:\d{2}$/.test(m.time)
+        && (m.date > todayStr || (m.date === todayStr && m.time >= currentTime)))
+        .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time))
+        .slice(0, 4);
 
       homeEl.innerHTML = `
         <!-- Hero Welcome & Quick Personal Duty Lookup -->
@@ -5628,40 +5596,20 @@
           </div>
         </div>
 
-        <!-- 4 Clean Section Jump Cards -->
-        <div class="space-y-2.5">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">
-            ${isZh ? '前往功能分區' : 'Explore Sections'}
-          </h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-            ${navCards.map(card => `
-              <button type="button" onclick="switchTab('${card.tab}')" class="home-glass-card group text-left bg-white rounded-2xl border border-slate-200 hover:border-teal-400 shadow-xs hover:shadow-md p-4 sm:p-5 transition flex flex-col justify-between space-y-4 cursor-pointer">
-                <div class="space-y-3">
-                  <div class="flex items-center justify-between gap-2">
-                    <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${card.accent}">
-                      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${card.icon}</svg>
-                    </div>
-                    <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">
-                      ${card.badge}
-                    </span>
-                  </div>
-                  <div>
-                    <h4 class="text-base font-extrabold text-slate-900 group-hover:text-teal-800 transition">
-                      ${card.title}
-                    </h4>
-                    <p class="text-xs text-slate-500 leading-relaxed mt-1">
-                      ${card.desc}
-                    </p>
-                  </div>
-                </div>
-                <div class="text-xs font-bold text-teal-700 flex items-center gap-1 pt-1">
-                  <span>${isZh ? '進入頁面' : 'Open'}</span>
-                  <span class="group-hover:translate-x-1 transition-transform">&rarr;</span>
-                </div>
-              </button>
-            `).join('')}
+        <section class="home-glass-card bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-3">
+            <h3 class="text-base font-bold text-slate-900">${isZh ? '近期會議' : 'Upcoming Meetings'}</h3>
+            <button type="button" onclick="switchTab('meetings')" class="text-xs font-bold text-teal-700">${isZh ? '完整時程' : 'Full schedule'} &rarr;</button>
           </div>
-        </div>
+          <ul class="mt-2 divide-y divide-slate-200">
+            ${upcoming.map(m => `
+              <li class="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                <span class="font-semibold text-slate-800">${formatMeetingTypeLabel(m.type, isZh)}${isZh ? '' : ' Meeting'}</span>
+                <time class="text-xs text-slate-600" datetime="${m.date}T${m.time}">${m.date} · ${m.time}</time>
+              </li>`).join('')}
+          </ul>
+          ${upcoming.length ? '' : `<p class="text-sm text-slate-500">${isZh ? '目前沒有即將舉行的會議。' : 'No upcoming meetings scheduled.'}</p>`}
+        </section>
       `;
     }
 
