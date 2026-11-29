@@ -21,11 +21,11 @@
   </defs>
   <g class="team">
     <animateMotion dur="52s" repeatCount="indefinite" calcMode="linear"
-      keyPoints=".5;1;1;0;0;.5" keyTimes="0;.24;.26;.74;.76;1"
-      path="M-40 735 C240 680 520 775 840 725 C1110 685 1300 740 1490 715"/>
+      keyPoints=".2;1;1;0;0;.2" keyTimes="0;.384;.404;.884;.904;1"
+      path="M-40 757 C240 702 520 797 840 747 C1110 707 1300 762 1490 737"/>
     <g>
       <animateTransform attributeName="transform" type="scale" calcMode="discrete" dur="52s"
-        keyTimes="0;.25;.75;1" values="1 1;-1 1;1 1;1 1" repeatCount="indefinite"/>
+        keyTimes="0;.394;.894;1" values="1 1;-1 1;1 1;1 1" repeatCount="indefinite"/>
       <g id="sleigh-art" transform="scale(1.45)">
       <path d="M-68 -12 Q-80 -30 -68 -34 Q-54 -38 -51 -22Z" fill="#91643f"/>
       <path d="M-54 -17 Q-55 -35 -44 -33 Q-36 -30 -36 -16Z" fill="#c74341"/>
@@ -49,5 +49,5 @@
       </g>
     </g>
   </g>
-  <use class="resting-team" href="#sleigh-art" x="720" y="736"/>
+  <use class="resting-team" href="#sleigh-art" x="720" y="758"/>
 </svg>
