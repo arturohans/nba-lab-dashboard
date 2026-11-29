@@ -1315,6 +1315,31 @@
       #spotlight-panel button { min-height: 30px; padding: 4px 8px; }
       #btn-done-mobile-filters { padding-block: 6px; }
     }
+/* Off-campus municipal pickup badges in night and Christmas themes */
+html.dark {
+  --pickup-bg: #30343a;
+  --pickup-border: #59616b;
+  --pickup-text: #f2f4f7;
+}
+
+html.xmas {
+  --pickup-bg: #173e34;
+  --pickup-border: #42755c;
+  --pickup-text: #f4faed;
+}
+
+html:is(.dark, .xmas) #main-workspace .bg-amber-50\/60:has(> .text-amber-950) {
+  background: var(--pickup-bg) !important;
+  border-color: var(--pickup-border) !important;
+}
+
+html:is(.dark, .xmas) #main-workspace .bg-amber-50\/60 > .text-amber-950 {
+  color: #ffdc91 !important;
+}
+
+html:is(.dark, .xmas) #main-workspace .bg-amber-50\/60:has(> .text-amber-950) > .text-amber-900 {
+  color: var(--pickup-text) !important;
+}
   </style>
   <script>
     // Apply saved dark/xmas mode & theme-color immediately before first paint to prevent white flash on iOS
