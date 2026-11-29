@@ -5766,7 +5766,7 @@ html:is(.dark, .xmas) #main-workspace .bg-amber-50\/60:has(> .text-amber-950) > 
         if (picker.open) {
           search.value = '';
           options.innerHTML = memberOptionsHtml();
-          search.focus();
+          if (window.matchMedia('(pointer: fine)').matches) search.focus();
         }
       };
       search.oninput = () => { options.innerHTML = memberOptionsHtml(search.value); };
@@ -5784,7 +5784,7 @@ html:is(.dark, .xmas) #main-workspace .bg-amber-50\/60:has(> .text-amber-950) > 
         }
       };
       picker.onfocusout = event => {
-        if (!picker.contains(event.relatedTarget)) picker.open = false;
+        if (event.relatedTarget && !picker.contains(event.relatedTarget)) picker.open = false;
       };
 
     }
