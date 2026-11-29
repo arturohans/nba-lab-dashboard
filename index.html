@@ -1217,6 +1217,28 @@
       -webkit-backdrop-filter: none !important;
       transition: none !important;
     }
+  
+    #view-home .home-glass-card.home-announcement {
+      --notice-bg: #fff2cf;
+      --notice-edge: #b77912;
+      --notice-ink: #603900;
+      background: var(--notice-bg) !important;
+      border-color: var(--notice-edge) !important;
+      box-shadow: inset 4px 0 var(--notice-edge), 0 3px 12px rgb(0 0 0 / 12%) !important;
+    }
+    html.dark #view-home .home-announcement.home-glass-card {
+      --notice-bg: #352d45;
+      --notice-edge: #bf9af3;
+      --notice-ink: #f1e5ff;
+    }
+    html.xmas #view-home .home-announcement.home-glass-card {
+      --notice-bg: #fff0f1;
+      --notice-edge: #b63b50;
+      --notice-ink: #732237;
+    }
+    #view-home .home-glass-card.home-announcement .notice-copy {
+      color: var(--notice-ink) !important;
+    }
   </style>
   <script>
     // Apply saved dark/xmas mode & theme-color immediately before first paint to prevent white flash on iOS
@@ -5539,9 +5561,9 @@
         </div>
 
           <!-- Card 3: Admin Lab Announcement / Today's Pickup Reminder -->
-          <div class="home-glass-card bg-white rounded-2xl border ${hasCustomAnnouncement ? 'border-amber-300 ring-1 ring-amber-200/70' : 'border-slate-200'} shadow-xs p-4 sm:p-5 flex flex-col justify-between space-y-2.5">
+          <div class="home-announcement home-glass-card bg-white rounded-2xl border ${hasCustomAnnouncement ? 'border-amber-300 ring-1 ring-amber-200/70' : 'border-slate-200'} shadow-xs p-4 sm:p-5 flex flex-col justify-between space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold uppercase tracking-wider ${hasCustomAnnouncement ? 'text-amber-800' : 'text-slate-500'} flex items-center gap-1.5">
+              <span class="notice-copy text-xs font-bold uppercase tracking-wider ${hasCustomAnnouncement ? 'text-amber-800' : 'text-slate-500'} flex items-center gap-1.5">
                 ${hasCustomAnnouncement ? '<span>&#128226;</span>' : ''}
                 <span>${hasCustomAnnouncement
                   ? (customTitle || (isZh ? '實驗室公告' : 'Lab Announcement'))
@@ -5587,11 +5609,11 @@
               </div>
             ` : `
               <div class="space-y-1">
-                <p class="text-xs font-semibold ${hasCustomAnnouncement ? 'text-slate-900' : 'text-slate-700'} leading-relaxed whitespace-pre-line break-words">
+                <p class="notice-copy text-xs font-semibold ${hasCustomAnnouncement ? 'text-slate-900' : 'text-slate-700'} leading-relaxed whitespace-pre-line break-words">
                   ${hasCustomAnnouncement ? customBody : todayTrashTip}
                 </p>
                 ${hasCustomAnnouncement ? `
-                  <p class="text-[11px] text-slate-400 pt-1 border-t border-slate-100 truncate">
+                  <p class="notice-copy text-[11px] text-slate-400 pt-1 border-t border-slate-100 truncate">
                     ${isZh ? `今日清運 (${todayKey})：` : `Pickup (${todayKey}):`} ${todayTrashTip}
                   </p>
                 ` : ''}
