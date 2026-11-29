@@ -5333,6 +5333,11 @@
       const homeEl = document.getElementById('view-home');
       if (!homeEl) return;
       const isZh = state.lang === 'zh';
+      const hour = new Date().getHours();
+      const greetings = isZh
+        ? ['早安，歡迎回到 NBA 實驗室！', '午安，歡迎回到 NBA 實驗室！', '晚安，歡迎回到 NBA 實驗室！']
+        : ['Good morning, NBA Lab!', 'Good afternoon, NBA Lab!', 'Good evening, NBA Lab!'];
+      const greeting = greetings[hour < 12 ? 0 : hour < 18 ? 1 : 2];
       const monStr = snapToMonday(state.selectedDate);
       const monDate = parseLocalDate(monStr);
       const friDate = new Date(monDate);
@@ -5507,7 +5512,7 @@
                 <span class="px-1.5 py-0.2 rounded bg-teal-700 text-white text-[10px]">+${shift}</span>
               </div>
               <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight pt-1">
-                ${isZh ? '歡迎回到 NBA Lab 實驗室看板' : 'Welcome to NBA Lab Operations'}
+                ${greeting}
               </h2>
               <p class="text-xs sm:text-sm text-slate-500">
                 ${isZh
