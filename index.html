@@ -5606,8 +5606,8 @@ body > footer {
           <div class="mt-3 pt-3 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
             <span>
               ${isZh
-                ? '💡 選擇您的姓名後，首頁會自動記住您並直接顯示本週值日與下次報告提醒。'
-                : '💡 Select your name above to pin your personal duty & upcoming presentation right here.'}
+                ? '選擇姓名即可查看本週值日與下次報告。'
+                : '💡 'Select your name to see your duty and next talk.'}
             </span>
           </div>
         `;
@@ -5641,11 +5641,7 @@ body > footer {
               <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight pt-1">
                 ${greeting}
               </h2>
-              <p class="text-xs sm:text-sm text-slate-500">
-                ${isZh
-                  ? '快速查詢您的本週值日工作、實驗室會議日程與日常清運時刻。'
-                  : 'Quickly check your weekly lab duty, upcoming seminars, and facility schedules.'}
-              </p>
+
               <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-[10px] leading-tight font-semibold">
                 <span>${isZh ? `本週週期：${monStr} ~ ${friStr}` : `Active Week: ${monStr} – ${friStr}`}</span>
                 <span class="px-1.5 py-0 rounded bg-teal-700 text-white text-[10px]">+${shift}</span>
