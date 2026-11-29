@@ -1237,6 +1237,31 @@
       border-color: rgba(250, 204, 21, .88) !important;
       box-shadow: 0 0 18px rgba(250, 204, 21, .14) !important;
     }
+    .light-reminder-label { display: none; }
+    html:not(.dark):not(.xmas) #view-home .home-announcement {
+      --notice-bg: linear-gradient(125deg, rgba(255, 243, 193, .84), rgba(255, 228, 125, .65) 55%, rgba(255, 251, 230, .82));
+      --notice-ink: #27364a;
+      --notice-edge: #ffab28;
+      box-shadow: 0 5px 16px rgba(124, 87, 22, .08) !important;
+    }
+    html:not(.dark):not(.xmas) .light-reminder-label {
+      display: inline-block;
+      background: #ec9000;
+      color: white;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 10px;
+      letter-spacing: normal;
+    }
+    html:not(.dark):not(.xmas) .home-announcement .reminder-heading {
+      text-transform: none;
+      letter-spacing: normal;
+    }
+    html:not(.dark):not(.xmas) .reminder-body::before {
+      content: '•';
+      color: #cf7600;
+      margin-right: 6px;
+    }
     #view-home .home-glass-card.home-announcement .notice-copy {
       color: var(--notice-ink) !important;
     }
@@ -5544,7 +5569,8 @@
           <!-- Card 3: Admin Lab Announcement / Today's Pickup Reminder -->
           <div class="home-announcement home-glass-card bg-white rounded-2xl border ${hasCustomAnnouncement ? 'border-amber-300 ring-1 ring-amber-200/70' : 'border-slate-200'} shadow-xs p-4 sm:p-5 flex flex-col justify-between space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-              <span class="notice-copy text-xs font-bold uppercase tracking-wider ${hasCustomAnnouncement ? 'text-amber-800' : 'text-slate-500'} flex items-center gap-1.5">
+              <span class="reminder-heading notice-copy text-xs font-bold uppercase tracking-wider ${hasCustomAnnouncement ? 'text-amber-800' : 'text-slate-500'} flex items-center gap-1.5">
+                <span class="light-reminder-label">${isZh ? (hasCustomAnnouncement ? '公告' : '提醒') : (hasCustomAnnouncement ? 'NOTICE' : 'REMINDERS')}</span>
                 ${hasCustomAnnouncement ? '<span>&#128226;</span>' : ''}
                 <span>${hasCustomAnnouncement
                   ? (customTitle || (isZh ? '實驗室公告' : 'Lab Announcement'))
@@ -5590,7 +5616,7 @@
               </div>
             ` : `
               <div class="space-y-1">
-                <p class="notice-copy text-xs font-semibold ${hasCustomAnnouncement ? 'text-slate-900' : 'text-slate-700'} leading-relaxed whitespace-pre-line break-words">
+                <p class="${hasCustomAnnouncement ? '' : 'reminder-body'} notice-copy text-xs font-semibold ${hasCustomAnnouncement ? 'text-slate-900' : 'text-slate-700'} leading-relaxed whitespace-pre-line break-words">
                   ${hasCustomAnnouncement ? customBody : todayTrashTip}
                 </p>
                 ${hasCustomAnnouncement ? `
