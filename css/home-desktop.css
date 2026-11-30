@@ -1,0 +1,18 @@
+/* Leave the snow trail visible beneath the desktop homepage cards. */
+@media (min-width: 1024px) {
+  #view-home:not(.hidden) {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: start;
+    gap: 1rem;
+  }
+
+  #view-home > .home-glass-card {
+    min-width: 0;
+    margin-block: 0;
+  }
+
+  #view-home > .home-lookup-card {
+    grid-column: 1 / -1;
+  }
+}
