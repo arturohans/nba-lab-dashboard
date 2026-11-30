@@ -1,42 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900">
-  <style>
-    @media (prefers-reduced-motion: no-preference) {
-      .santa-reach { transform-origin: -48px -17px; animation: bend 3s ease-in-out; }
-      .pickup-arm { transform-origin: -44px -29px; animation: reach 3s ease-in-out; }
-      .pickup-lantern { animation: lift 3s ease-in-out; }
-    }
-    @keyframes bend {
-      0%, 85%, 100% { transform: rotate(0deg); }
-      35%, 45% { transform: rotate(40deg); }
-    }
-    @keyframes reach {
-      0%, 85%, 100% { transform: rotate(0deg); }
-      35%, 45% { transform: rotate(14deg); }
-    }
-    @keyframes lift {
-      0%, 45% { transform: translate(9px, 21px); }
-      85%, 100% { transform: translate(0, 0); }
-    }
-    .resting-team { display: none; }
-    @media (prefers-reduced-motion: reduce) {
-      .team { display: none; }
-      .resting-team { display: inline; }
-    }
-  </style>
-  <defs>
-    <radialGradient id="lantern-light">
-      <stop stop-color="#fff6ac" stop-opacity=".84"/>
-      <stop offset=".34" stop-color="#ffc552" stop-opacity=".46"/>
-      <stop offset="1" stop-color="#ffac38" stop-opacity="0"/>
-    </radialGradient>
-    <g id="deer" fill="#bc885a" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M-13 -17 Q-22 -26 -19 -18 L-13 -12 Q-8 -7 4 -13 L12 -22 Q19 -20 20 -25 L13 -29 L9 -27 L6 -20 Q-2 -22 -13 -17Z"/>
-      <path d="M-10 -13l-6 11m9 -11 5 10m7 -12 8 9m-6 -10 9 2" fill="none" stroke="#ac7950" stroke-width="2.5"/>
-      <path d="M12 -28l-3 -8m1 4 -5 -2m8 6 2 -9m-1 5 5 -3" fill="none" stroke="#ead0a2" stroke-width="1.5"/>
-      <path d="m6 -19 5 3" stroke="#db5350" stroke-width="3"/>
-    </g>
-  </defs>
-  <g class="team">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 900"><title>Santa and his lantern on the snow trail</title>
+<defs>
+<linearGradient id="sky" x2=".7" y2="1"><stop stop-color="#214c50"/><stop offset="1" stop-color="#102e32"/></linearGradient>
+<linearGradient id="snow" x2=".2" y2="1"><stop stop-color="#e3efeb"/><stop offset=".6" stop-color="#c4dce0"/><stop offset="1" stop-color="#9fbfc9"/></linearGradient>
+<linearGradient id="red" x2=".6" y2="1"><stop stop-color="#cf4942"/><stop offset=".6" stop-color="#ab302f"/><stop offset="1" stop-color="#762328"/></linearGradient>
+<linearGradient id="wood" x2=".15" y2="1"><stop stop-color="#e1bb8c"/><stop offset=".48" stop-color="#bd926c"/><stop offset="1" stop-color="#8b644e"/></linearGradient>
+<linearGradient id="fur" x2=".5" y2="1"><stop stop-color="#cba06e"/><stop offset="1" stop-color="#8c654a"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#fff5ad" stop-opacity=".95"/><stop offset=".3" stop-color="#ffd16c" stop-opacity=".52"/><stop offset="1" stop-color="#ffc563" stop-opacity="0"/></radialGradient>
+<path id="pine" d="M0 0 Q-13 36 -35 74L-22 71 -52 109 -35 104 -68 145 -46 140 -84 186H84L47 140 67 144 35 104 52 109 22 71 35 74Q14 36 0 0Z"/>
+<path id="twig" d="M0 -19V0m0 -14 -4 -4m4 9 -6 -5m6 0 4 -4m-4 9 6 -5" fill="none" stroke="#e1f1f0" stroke-linecap="round" stroke-width="1.4"/>
+<g id="flake"><use xlink:href="#twig" transform="rotate(0)"/><use xlink:href="#twig" transform="rotate(60)"/><use xlink:href="#twig" transform="rotate(120)"/><use xlink:href="#twig" transform="rotate(180)"/><use xlink:href="#twig" transform="rotate(240)"/><use xlink:href="#twig" transform="rotate(300)"/></g>
+<g id="antler" fill="none" stroke="#e0c59b" stroke-width="3.1" stroke-linecap="round"><path d="M0 0Q-3 -12 -11 -24Q-15 -31 -13 -39M-6 -13Q-20 -18 -23 -28M-12 -25l6 -8M-19 -22l1 -8M-3 -6Q9 -14 10 -25m-4 14 9 -4"/></g>
+<g id="leg"><path d="M0 0 5 15 -3 32" fill="none" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g id="deer">
+<g color="#826047"><g transform="translate(-14 -31)"><g class="back"><use xlink:href="#leg"/></g></g><g transform="translate(16 -34)"><g class="front"><use xlink:href="#leg"/></g></g></g>
+<path d="M-24 -40Q-39 -44 -41 -54Q-33 -53 -24 -46Q-7 -54 15 -48Q23 -47 28 -65L36 -70 43 -62 28 -42Q16 -25 -8 -27Q-24 -26 -29 -36Z" fill="url(#fur)"/>
+<g color="#a67c57"><g transform="translate(-16 -31)"><g class="front"><use xlink:href="#leg"/></g></g><g transform="translate(15 -34)"><g class="back"><use xlink:href="#leg"/></g></g></g>
+<path d="M27 -68Q15 -68 13 -76Q21 -76 28 -72Q35 -78 44 -72L56 -65Q60 -57 49 -56Q38 -53 31 -60Z" fill="#ac835e"/>
+<path d="M16 -74l9 4" stroke="#d4a17d" stroke-width="2"/><path d="M41 -66q1 -4 4 -1" fill="none" stroke="#47362b" stroke-width="1.5"/><ellipse cx="55" cy="-63" rx="3" ry="2.7" fill="#553a2f"/>
+<use xlink:href="#antler" transform="translate(33 -71) rotate(16) scale(.78)"/><use xlink:href="#antler" transform="translate(30 -71) rotate(-18) scale(.9)"/>
+<path d="m22 -48 11 5" stroke="#b63837" stroke-width="7" stroke-linecap="round"/>
+<path d="m-20 -42 3 -1m2 -3 3 -1m2 4 3 -1m2 -4 3 -1m2 3 3 -1" stroke="#e2bf91" stroke-width="1.4" stroke-linecap="round"/>
+</g>
+<g id="team">
+<!-- Runners, gifts, sack and sleigh -->
+<path d="M-86 -5H30Q48 -5 58 -16M-59 -6l-5 -14m64 14 -6 -15" fill="none" stroke="url(#wood)" stroke-width="6" stroke-linecap="round"/>
+
+<path d="M-76 -38Q-82 -60 -65 -72L-57 -78 -65 -83 -40 -84 -46 -77Q-25 -67 -22 -43Z" fill="#926641"/>
+<g stroke-width="2"><path d="m-65 -82 -3 -11 12 -3 3 12Z" fill="#3c7972" stroke="#38655d"/><path d="m-64 -95 4 12" stroke="#cf6253"/><path d="m-52 -84 -1 -12 13 -1 1 14Z" fill="#be6650" stroke="#a34f45"/><path d="m-47 -97 1 12" stroke="#e5bf7e"/></g><path d="M-66 -78q10 3 20 -1" stroke="#694b34" fill="none" stroke-width="3"/>
+<g class="torso"><path d="M-32 -42Q-31 -69 -19 -78Q-7 -86 4 -72Q13 -59 13 -40Z" fill="url(#red)"/><path d="m-29 -48 39 4" stroke="#623b31" stroke-width="5"/><rect x="2" y="-48" width="8" height="6" rx="1" fill="#e8be73"/>
+<ellipse cx="-9" cy="-86" rx="12" ry="15" fill="#efbb93"/><path d="M-21 -90q-4 11 1 17 5 8 17 10 10 -6 9 -20 -6 4 -11 -1 -6 4 -12 -1Z" fill="#f1dfbd"/><path d="M-21 -92l9 -25 17 20Z" fill="url(#red)"/><circle cx="-12" cy="-117" r="4.5" fill="#efe1c3"/><path d="M-21 -94q10 -5 24 -3" stroke="#f2e1c1" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="-1" cy="-91" r="1.1" fill="#493031"/><ellipse cx="2" cy="-87" rx="2.8" ry="1.7" fill="#ce876f"/></g>
+<path d="M-90 -51Q-71 -38 -41 -38H22Q38 -38 47 -51Q43 -23 23 -19H-60Q-79 -20 -90 -51Z" fill="url(#red)" stroke="url(#wood)" stroke-width="4"/>
+<path d="M6 -55Q32 -43 87 -38Q141 -26 184 -47" fill="none" stroke="#783e34" stroke-width="2.4"/>
+<path d="M-13 -69Q-4 -55 15 -66" stroke="#b83a35" stroke-width="8" stroke-linecap="round" fill="none"><animate attributeName="d" dur="3s" fill="freeze" keyTimes="0;.35;.48;.87;1" values="M-13 -69Q-4 -55 15 -66;M-13 -66Q-1 -39 22 -22;M-13 -66Q-1 -39 22 -22;M-13 -69Q-4 -55 15 -66;M-13 -69Q-4 -55 15 -66"/></path>
+<g><animateTransform attributeName="transform" type="translate" dur="3s" fill="freeze" keyTimes="0;.48;.87;1" values="7 44;7 44;0 0;0 0"/>
+<circle cx="20" cy="-54" r="34" fill="url(#glow)"/><path d="M13 -61q4 -17 13 0" stroke="#d2aa67" fill="none" stroke-width="2.8"/><rect x="11" y="-62" width="17" height="19" rx="3" fill="#ffe58b" stroke="#b68745" stroke-width="2.2"/><path d="M19 -45q-6 -4 1 -13 7 9 1 13" fill="#fffbd5"/><path d="M10 -62h19m-19 19h19" stroke="#d5ad6e" stroke-width="3" stroke-linecap="round"/></g>
+<use xlink:href="#deer" transform="translate(98 -1)"/><use xlink:href="#deer" transform="translate(201 -1)"/>
+</g>
+<style>.front,.back{animation:trot .43s ease-in-out 3s infinite alternate}.back{animation-direction:alternate-reverse}@keyframes trot{from{transform:rotate(-19deg)}to{transform:rotate(19deg)}}.torso{transform-origin:-12px -45px;animation:bend 3s ease-in-out}@keyframes bend{0%,87%,100%{transform:none}35%,48%{transform:rotate(17deg)}}.snow{animation:fall 6s linear infinite}@keyframes fall{to{transform:translate(12px,42px)}}.rest{display:none}@media(prefers-reduced-motion:reduce){.travel,.snow{display:none}.rest{display:inline}.front,.back,.torso{animation:none}}</style>
+</defs>
+<g class="travel">
     <animateMotion dur="3s" calcMode="linear" keyPoints=".11;.11" keyTimes="0;1" path="M-40 757 C240 702 520 797 840 747 C1110 707 1300 762 1490 737"/>
     <animateMotion begin="3s" dur="52s" repeatCount="indefinite" calcMode="linear"
       keyPoints=".11;1;1;0;0;.11" keyTimes="0;.4272;.4472;.9272;.9472;1"
@@ -44,34 +46,7 @@
     <g>
       <animateTransform begin="3s" attributeName="transform" type="scale" calcMode="discrete" dur="52s"
         keyTimes="0;.4372;.9372;1" values="1 1;-1 1;1 1;1 1" repeatCount="indefinite"/>
-      <g id="sleigh-art" transform="scale(1.45)">
-      <path d="M-68 -12 Q-80 -30 -68 -34 Q-54 -38 -51 -22Z" fill="#91643f"/>
-      <g class="santa-reach">
-      <path d="M-54 -17 Q-55 -35 -44 -33 Q-36 -30 -36 -16Z" fill="#c74341"/>
-      <circle cx="-45" cy="-36" r="5" fill="#ebbc94"/>
-      <path d="m-51 -39 4 -9 8 9Z" fill="#dd5149"/><circle cx="-47" cy="-48" r="2" fill="#fff6df"/>
-      <path d="M-48 -36q5 2 9 -1l-3 8q-5 -1 -6 -7Z" fill="#fff6df"/>
-        <g class="pickup-arm">
-      <path d="M-44 -29q7 8 13 -9" fill="none" stroke="#dd6251" stroke-width="5" stroke-linecap="round"/>
-      <path d="M-32 -35l2 -4" stroke="#fff4da" stroke-width="3.5"/>
-      <circle cx="-29.5" cy="-39" r="2" fill="#ffd7a1"/>
-        </g>
-      </g>
-      <path d="M-78 -23q10 6 22 5h22q6 0 10 -8 2 14 -9 17h-30q-10 -1 -15 -14Z" fill="#a83138" stroke="#e7bc72" stroke-width="2"/>
-      <path d="m-65 -8 2 5m22 -5 2 5m-39 0h48q8 0 11 -5" fill="none" stroke="#edcc89" stroke-width="2.5"/>
-      <path d="M-39 -24Q-17 -12 8 -18Q30 -12 54 -18" fill="none" stroke="#e1bf83" stroke-width="1.3"/>
-      <g class="pickup-lantern">
-      <circle cx="-28" cy="-32" r="36" fill="url(#lantern-light)"/>
-      <g transform="translate(-29.5 -39) scale(1.35) translate(29.5 39)">
-      <path d="M-31 -36q3 -8 6 0" fill="none" stroke="#efd18c" stroke-width="1.3"/>
-      <rect x="-32" y="-36" width="8" height="10" rx="2" fill="#ffdb69" stroke="#805127" stroke-width="1.3"/>
-      <path d="M-33 -36h10m-10 10h10" stroke="#e4b35d" stroke-width="2" stroke-linecap="round"/>
-      <ellipse cx="-28" cy="-31" rx="1.6" ry="3" fill="#fffbe0"/>
-      </g>
-      </g>
-      <use href="#deer"/><use href="#deer" x="46"/>
-      </g>
-    </g>
-  </g>
-  <use class="resting-team" href="#sleigh-art" x="720" y="758"/>
+<use xlink:href="#team" transform="translate(-48 0) scale(.65)"/>
+</g></g>
+<use class="rest" xlink:href="#team" transform="translate(685 758) scale(.65)"/>
 </svg>
