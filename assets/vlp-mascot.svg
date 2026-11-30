@@ -130,6 +130,13 @@
       .sparkle-1 { animation: twinkle 2.1s ease-in-out infinite; transform-origin: 455px 140px; }
       .sparkle-2 { animation: twinkle 2.7s ease-in-out 0.7s infinite; transform-origin: 390px 100px; }
       .sparkle-3 { animation: twinkle 1.9s ease-in-out 1.2s infinite; transform-origin: 485px 220px; }
+      /* Avoid scaling a filtered, moving surface on touch-first displays. */
+      @media (hover: none) and (pointer: coarse) {
+        .mascot-group {
+          filter: none;
+          animation: none;
+        }
+      }
     </style>
   </defs>
 
