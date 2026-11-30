@@ -5645,9 +5645,11 @@ body > footer {
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div class="space-y-1">
               <p class="text-xs font-bold text-teal-700">${dateLabel}</p>
-              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight pt-1">
-                ${greeting}
-              </h2>
+<h2 class="flex items-center gap-2 text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight pt-1">
+  <span>${greeting}</span>
+  <img src="./assets/vlp-mascot.svg" alt=""
+       class="h-10 w-10 sm:h-14 sm:w-14 shrink-0">
+</h2>
 
               <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-[10px] leading-tight font-semibold">
                 <span>${isZh ? `本週週期：${monStr} ~ ${friStr}` : `Active Week: ${monStr} – ${friStr}`}</span>
