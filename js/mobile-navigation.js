@@ -415,6 +415,22 @@ html:is(.dark,.xmas) #theme-dropdown-menu.header-glass-select{background-color:#
 }
 @media(prefers-reduced-motion:reduce){.header-glass-select::before{transition:none!important}}
 `;
+headerGlassStyle.textContent += `
+/* The renderer marks exactly one language button bg-white on every render.
+   Anchor the resting lens to those same two grid cells, including after resize. */
+[role="group"].header-glass-select:has(> #lang-en){
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:0;
+}
+[role="group"].header-glass-select:not(.dragging):has(> #lang-en)::before{
+  grid-area:1/1;position:relative;inset:auto;width:100%;height:100%;
+  transform:translateX(0);align-self:stretch;
+}
+[role="group"].header-glass-select:not(.dragging):has(> #lang-zh.bg-white)::before{
+  transform:translateX(100%);
+}
+.header-glass-select>#lang-en{grid-area:1/1}
+.header-glass-select>#lang-zh{grid-area:1/2}
+`;
 document.head.append(headerGlassStyle);
 function setupHeaderLens(group,vertical,current){
   const choices=[...group.querySelectorAll('button')];
@@ -440,7 +456,6 @@ function setupHeaderLens(group,vertical,current){
   group.addEventListener('pointerdown',e=>{
     if(!e.isPrimary || e.button!==0 || !e.target.closest('button'))return;
     pointer=e.pointerId;start=coord(e);moved=false;suppress=false;
-    group.classList.add('dragging');
   });
   function candidate(e){
     return choices.reduce((best,b)=>{
@@ -450,7 +465,7 @@ function setupHeaderLens(group,vertical,current){
   }
   group.addEventListener('pointermove',e=>{
     if(pointer!==e.pointerId || (!moved && Math.abs(coord(e)-start)<3))return;
-    moved=true;group.setPointerCapture(pointer);
+    moved=true;group.classList.add('dragging');group.setPointerCapture(pointer);
     const b=candidate(e),r=group.getBoundingClientRect(),offset=c=>vertical?c.offsetTop:c.offsetLeft;
     const p=coord(e)-(vertical?r.top+b.offsetHeight/2:r.left+b.offsetWidth/2);
     draw(b,Math.max(offset(choices[0]),Math.min(offset(choices.at(-1)),p)));
