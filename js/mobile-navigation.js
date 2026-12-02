@@ -1,0 +1,316 @@
+// Mobile glass navigation and page transitions for the duty dashboard.
+const host=document.createElement('div');
+document.body.append(host);
+const root=host.attachShadow({mode:'open'});
+root.innerHTML=`<style>*{box-sizing:border-box}#mobile-liquid-dock{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);border-radius:40px;width:264px;height:60px;padding:6px}.dock-expanded-layer{position:relative;display:flex;gap:6px;height:100%}.liquid-glass-pill{position:relative;flex:1;border-radius:32px;font:bold 14px system-ui;cursor:pointer}.hidden{display:none}
+/* Mobile glass toolbar and sliding selection lens */
+@media all {
+  #mobile-liquid-dock {
+    --glass-tint: rgba(224, 248, 247, .55);
+    --glass-ink: #094640;
+  }
+  :host([data-theme="dark"]) #mobile-liquid-dock {
+    --glass-tint: rgba(16, 38, 44, .68);
+    --glass-ink: #d9fff8;
+  }
+  :host([data-theme="xmas"]) #mobile-liquid-dock {
+    --glass-tint: rgba(43, 48, 36, .67);
+    --glass-ink: #fff1bf;
+  }
+  #mobile-liquid-dock:not(.dock-collapsed) {
+    background: var(--glass-tint) !important;
+    -webkit-backdrop-filter: blur(8px) saturate(160%);
+    backdrop-filter: blur(8px) saturate(160%);
+    box-shadow: inset 0 1px 2px #fffd, inset 0 -1px 2px #183c4666, 0 6px 18px #102f4038;
+  }
+  #mobile-liquid-dock .liquid-glass-pill {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    color: var(--glass-ink) !important;
+  }
+  #mobile-liquid-dock .liquid-glass-pill::before,
+  #mobile-liquid-dock .liquid-glass-pill::after { opacity: 0; }
+  #mobile-liquid-dock .dock-expanded-layer::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc((100% - 6px) / 2);
+    border-radius: 999px;
+    pointer-events: none;
+    background: linear-gradient(147deg, #ffffff54, #ffffff0a 42%, #8cded724 78%, #ffffff69);
+    box-shadow: inset 1px 1px 2px #fffe, inset -1px -1px 2px #98cfcfa8, 0 2px 5px #103a4438;
+    transition: transform 180ms cubic-bezier(.2,.8,.25,1);
+  }
+
+}
+@media (prefers-reduced-motion: reduce) {
+  #mobile-liquid-dock .dock-expanded-layer::before { transition: none; }
+}
+
+  #mobile-liquid-dock:not(.dock-collapsed) {
+    -webkit-backdrop-filter: blur(4px) saturate(165%);
+    backdrop-filter: blur(4px) saturate(165%);
+    box-shadow: inset 0 1px 1px #fffffff2, inset 1px 0 2px #c5ffff8c,
+      inset -1px -2px 3px #51748288, 0 5px 14px #102f4038;
+  }
+  #mobile-liquid-dock .liquid-glass-pill {
+    touch-action: manipulation;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+.liquid-glass-pill{display:flex;align-items:center;justify-content:center;gap:7px}
+#mobile-liquid-dock .dock-expanded-layer {touch-action:none}
+#mobile-liquid-dock .dock-expanded-layer.holding::before {
+  width:50%; height:calc(100% + 26px); top:-13px; left:0;
+  transform:translateX(var(--lens-x)); transition:none; z-index:2;
+  border-radius:999px; border:1px solid #e4ffffa8; box-sizing:border-box;
+  background:linear-gradient(135deg,#ffffff3b,transparent 27% 71%,#83c9ce35);
+  box-shadow:inset 1px 2px 2px #ffffffe3,inset -2px -2px 2px #98acdaa1,
+    inset 3px -1px 3px #ffb78b82,0 4px 8px #142e392b;
+}
+#mobile-liquid-dock .holding .liquid-glass-pill:active::after {display:none}
+#mobile-liquid-dock .holding .liquid-glass-pill:active > :is(svg,span) {transform:none}
+#mobile-liquid-dock .holding > button {
+  mask-image: linear-gradient(to right, black var(--cut), transparent var(--cut),
+    transparent calc(var(--cut) + var(--lens-width)), black calc(var(--cut) + var(--lens-width)));
+}
+.glass-window {display:none;position:absolute;pointer-events:none;overflow:hidden;
+  left:0;top:-13px;width:50%;height:calc(100% + 26px);border-radius:999px;
+  transform:translateX(var(--lens-x));z-index:3}
+.holding .glass-window {display:block}
+.glass-copy {position:absolute;top:13px;height:calc(100% - 26px);width:200%;display:flex;
+  gap:6px;left:calc(0px - var(--lens-x));transform-origin:calc(var(--lens-x) + 25%) center;
+  transform:scale(1.14,1.32);color:var(--glass-ink)}
+.glass-copy > div {flex:1;display:flex;align-items:center;justify-content:center;gap:7px;
+  font:bold 14px system-ui}
+
+#mobile-liquid-dock .dock-expanded-layer.holding::before,.holding .glass-window {
+ width:var(--lens-width);height:calc(100% + 26px + var(--squash));top:calc(-13px - var(--squash) / 2);
+}
+.holding .glass-copy {width:var(--track-width);top:calc(13px + var(--squash) / 2);height:var(--track-height);transform-origin:calc(var(--lens-x) + var(--lens-width) / 2) center}
+
+#mobile-liquid-dock .dock-expanded-layer::before {
+  transform: translate3d(var(--lens-x,0px),0,0);
+  width:var(--lens-width,calc((100% - 6px) / 2));
+  transition: top 110ms ease,height 110ms ease;
+  top:0;height:100%;
+}
+#mobile-liquid-dock .dock-expanded-layer.holding::before {
+  top:calc(-13px - var(--squash) / 2);
+  height:calc(100% + 26px + var(--squash));
+}
+.liquid-glass-pill {-webkit-tap-highlight-color:transparent}
+
+/* The magnified copy starts at the same scale as the text beneath it. */
+@media (prefers-reduced-motion: no-preference) {
+  .holding .glass-copy {
+    animation: focus-lens 240ms cubic-bezier(.25,.55,.3,1) both;
+  }
+  #mobile-liquid-dock .dock-expanded-layer.holding::before {
+    transition: top 240ms cubic-bezier(.25,.55,.3,1), height 240ms cubic-bezier(.25,.55,.3,1);
+  }
+}
+@keyframes focus-lens {
+  from { transform: scale(1); }
+  to { transform: scale(1.14,1.32); }
+}
+
+#mobile-liquid-dock{position:fixed;left:max(18px,env(safe-area-inset-left,0px));right:max(18px,env(safe-area-inset-right,0px));margin-inline:auto;transform:none;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:auto;max-width:460px;height:58px;padding:5px}
+.dock-expanded-layer,.glass-copy{gap:0}
+.liquid-glass-pill,.glass-copy>div{min-width:0;padding:0;flex:1 1 0;flex-direction:column;gap:3px;font:600 clamp(9px,2.45vw,11px)/1.15 system-ui}
+
+.liquid-glass-pill svg,.glass-copy svg{width:18px;height:18px}
+
+#mobile-liquid-dock{
+ --side-left:max(18px,env(safe-area-inset-left,0px));
+ --side-right:max(18px,env(safe-area-inset-right,0px));
+ --full:min(460px,calc(100vw - var(--side-left) - var(--side-right)));
+ left:auto;right:max(var(--side-right),calc((100vw - 460px)/2));width:var(--full);margin:0;
+ transition:width .38s cubic-bezier(.22,.8,.22,1),height .38s ease,right .38s ease;
+}
+#mobile-liquid-dock .dock-expanded-layer{position:absolute;right:5px;left:auto;top:5px;width:calc(var(--full) - 10px);height:48px;transition:none}
+#mobile-liquid-dock.compact{width:48px;height:48px;right:var(--side-right)}
+#mobile-liquid-dock.compact .dock-expanded-layer{opacity:0;transition-delay:0s;pointer-events:none;visibility:hidden}
+#dock-reopen{position:absolute;inset:0 0 auto auto;width:48px;height:48px;border:0;border-radius:inherit;background:transparent;color:var(--glass-ink);display:grid;place-items:center;opacity:0;visibility:hidden;transition:none}
+.compact #dock-reopen{visibility:visible;opacity:1}
+@media(prefers-reduced-motion:reduce){#mobile-liquid-dock,#mobile-liquid-dock .dock-expanded-layer,#dock-reopen{transition:none}}
+#mobile-liquid-dock:not(:has(.holding)){overflow:hidden}
+
+@media(min-width:640px){:host{display:none!important}} #mobile-liquid-dock{z-index:42}</style><nav id="mobile-liquid-dock" aria-label="Mobile navigation"><div class="dock-expanded-layer"><button type="button" class="liquid-glass-pill" aria-pressed="true"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3l9 7v11h-7v-7h-4v7H3z"/></svg><span>Home</span></button><button type="button" class="liquid-glass-pill" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5H5v16h14V5h-3 M9 3h6v4H9z M8 13l2 2 5-5"/></svg><span>Duties</span></button><button type="button" class="liquid-glass-pill" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 20v-2a5 5 0 0 0-10 0v2 M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M17 4a4 4 0 0 1 0 7 M18 14q4 1 4 6"/></svg><span>Members</span></button><button type="button" class="liquid-glass-pill" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18v15H3z M3 10h18 M7 3v5 M17 3v5 M7 14h3 M14 14h3"/></svg><span>Meetings</span></button><button type="button" class="liquid-glass-pill" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18 M8 6V3h8v3 M6 7l1 14h10l1-14 M10 10v7 M14 10v7"/></svg><span>Waste</span></button><button type="button" class="liquid-glass-pill" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18l-7 8v7l-4 2v-9z"/></svg><span>Filter</span></button></div></nav>`;
+
+const layer = root.querySelector('.dock-expanded-layer');
+const buttons = [...layer.querySelectorAll('button')];
+const lens = document.createElement('div');
+lens.className = 'glass-window';
+lens.setAttribute('aria-hidden', 'true');
+const copy = document.createElement('div');
+copy.className = 'glass-copy';
+for (const button of buttons) {
+  const label = document.createElement('div');
+  for (const child of button.children) label.append(child.cloneNode(true));
+  copy.append(label);
+}
+lens.append(copy);
+layer.append(lens);
+let gesture, selected=0, position=0, speed=0, goal=0, stretch=0, frame=0, lastTime=0;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let travel=layer.clientWidth/buttons.length, width=travel;
+layer.style.setProperty('--track-width',layer.clientWidth+'px');
+layer.style.setProperty('--track-height',layer.clientHeight+'px');
+function paint() {
+  const left=position-stretch/2;
+  layer.style.setProperty('--lens-x',left+'px');
+  layer.style.setProperty('--lens-width',(width+stretch)+'px');
+  layer.style.setProperty('--squash',(-stretch*.4)+'px');
+  buttons.forEach((b,i)=>b.style.setProperty('--cut',(left-i*travel)+'px'));
+}
+function step(time) {
+  const elapsed=Math.min(32,Math.max(0,time-lastTime));
+  lastTime=time;
+  // Small substeps keep the spring consistent across screen refresh rates.
+  const n=Math.max(1,Math.ceil(elapsed/8)), dt=elapsed/1000/n;
+  for(let i=0;i<n;i++){
+    const damping=gesture?.held ? 25 : 30;
+    speed+=((goal-position)*260-speed*damping)*dt;
+    position+=speed*dt;
+    stretch+=(Math.min(15,Math.abs(speed)*.023)-stretch)*(1-Math.exp(-15*dt));
+  }
+  if(Math.abs(position-goal)<.12 && Math.abs(speed)<2 && stretch<.2){
+    position=goal; speed=stretch=frame=0;
+  } else frame=requestAnimationFrame(step);
+  paint();
+}
+function moveTo(x){
+  goal=x;
+  if(reduced.matches){cancelAnimationFrame(frame);frame=speed=stretch=0;position=goal;paint();}
+  else if(!frame){lastTime=performance.now();frame=requestAnimationFrame(step);}
+}
+function hold(){
+  gesture.held=true;
+  layer.classList.add('holding');
+}
+function drag(x){
+  const left=Math.max(0,Math.min(travel*(buttons.length-1),gesture.start+(x-gesture.x)));
+  gesture.target=Math.round(left/travel);
+  moveTo(left);
+}
+function finish(commit){
+  const g=gesture;
+  clearTimeout(g.timer);
+  gesture=null;
+  layer.classList.remove('holding');
+  if(commit) buttons[g.target].click();
+  moveTo(selected*travel);
+}
+const tabs=['home','roster','matrix','meetings','monthly'];
+buttons.forEach((button,i)=>button.addEventListener('click',()=>{
+  if(i===5) toggleMobileFilters();
+  else {
+    if(state.mobileFiltersOpen) toggleMobileFilters(false);
+    switchTab(tabs[i]);
+  }
+  sync();
+}));
+layer.addEventListener('pointerdown',e=>{
+  const i=buttons.indexOf(e.target.closest('button'));
+  if(i<0||gesture||!e.isPrimary||e.button!==0)return;
+  gesture={id:e.pointerId,x:e.clientX,start:i*travel,target:i,held:false,timer:setTimeout(hold,200)};
+  layer.setPointerCapture(e.pointerId);
+  moveTo(i*travel);
+});
+layer.addEventListener('pointermove',e=>{
+  if(gesture?.id!==e.pointerId)return;
+  if(!gesture.held && Math.abs(e.clientX-gesture.x)>5){clearTimeout(gesture.timer);hold();}
+  if(gesture.held)drag(e.clientX);
+});
+layer.addEventListener('pointerup',e=>{
+  if(gesture?.id!==e.pointerId)return;
+  if(gesture.held)drag(e.clientX);
+  const r=layer.getBoundingClientRect();
+  finish(e.clientX>=r.left-12 && e.clientX<=r.right+12 && e.clientY>=r.top-18 && e.clientY<=r.bottom+18);
+});
+for(const type of ['lostpointercapture','pointercancel'])layer.addEventListener(type,e=>{
+  if(gesture?.id===e.pointerId)finish(false);
+});
+layer.addEventListener('click',e=>{if(e.detail>0)e.stopImmediatePropagation()},true);
+new ResizeObserver(()=>{
+  travel=width=layer.clientWidth/buttons.length;
+  layer.style.setProperty('--track-width',layer.clientWidth+'px');
+  if(gesture)finish(false);
+  goal=position=selected*travel;speed=stretch=0;paint();
+}).observe(layer);
+paint();
+const dock=root.getElementById('mobile-liquid-dock');
+const reopen=document.createElement('button');
+reopen.id='dock-reopen';
+reopen.type='button';
+dock.append(reopen);
+function setCompact(compact){
+  if(gesture || dock.classList.contains('compact')===compact)return;
+  if(compact){
+    reopen.replaceChildren(buttons[selected].querySelector('svg').cloneNode(true));
+    reopen.setAttribute('aria-label',(state.lang==='zh'?'展開導覽：':'Expand navigation, ')+buttons[selected].textContent);
+  }
+  const focused=dock.contains(document.activeElement);
+  layer.inert=compact;
+  dock.classList.toggle('compact',compact);
+  if(focused)(compact?reopen:buttons[selected]).focus({preventScroll:true});
+}
+
+const workspace=document.getElementById('main-workspace');
+function watchScroll(scroller,read){
+  let last=read(),distance=0;
+  scroller.addEventListener('scroll',()=>{
+    const y=Math.max(0,read()), delta=y-last;
+    last=y;
+    if(!delta || !host.getClientRects().length || state.mobileFiltersOpen)return;
+    distance=Math.sign(delta)===Math.sign(distance)?distance+delta:delta;
+    if(Math.abs(distance)>=18){setCompact(true);distance=0;}
+  },{passive:true});
+}
+watchScroll(window,()=>window.scrollY);
+watchScroll(workspace,()=>workspace.scrollTop);
+reopen.addEventListener('click',()=>setCompact(false));
+const labels={en:['Home','Duties','Members','Meetings','Waste','Filter'],zh:['首頁','值日','成員','會議','廢棄物','篩選']};
+function sync(){
+  const lang=state.lang==='zh'?'zh':'en';
+  const i=state.mobileFiltersOpen?5:Math.max(0,tabs.indexOf(state.activeTab));
+  buttons.forEach((b,j)=>{
+    b.setAttribute('aria-pressed',String(i===j));
+    b.lastElementChild.textContent=labels[lang][j];
+    copy.children[j].lastElementChild.textContent=labels[lang][j];
+  });
+  if(i!==selected){selected=i;moveTo(i*travel);}
+  if(dock.classList.contains('compact')){
+    reopen.replaceChildren(buttons[i].querySelector('svg').cloneNode(true));
+  }
+  reopen.setAttribute('aria-label',(lang==='zh'?'展開導覽：':'Expand navigation, ')+labels[lang][i]);
+  host.dataset.theme=document.documentElement.classList.contains('xmas')?'xmas':document.documentElement.classList.contains('dark')?'dark':'light';
+}
+const observer=new MutationObserver(sync);
+observer.observe(document.documentElement,{attributes:true,attributeFilter:['class','lang']});
+observer.observe(document.getElementById('controls-bar-section'),{attributes:true,attributeFilter:['class']});
+observer.observe(document.querySelector('.tab-btn[data-tab="home"]'),{subtree:true,childList:true,characterData:true});
+for(const key of tabs)observer.observe(document.getElementById('view-'+key),{attributes:true,attributeFilter:['class']});
+let previous=state.activeTab, animation;
+const pageObserver=new MutationObserver(()=>{
+  const current=state.activeTab;
+  if(current===previous)return;
+  const direction=tabs.indexOf(current)>=tabs.indexOf(previous)?1:-1;
+  previous=current;
+  animation?.cancel();
+  if(!reduced.matches){
+    animation=document.getElementById('view-'+current).animate([
+      {opacity:.45,transform:'translateX('+direction*10+'px)'},
+      {opacity:1,transform:'translateX(0)'}
+    ],{duration:200,easing:'cubic-bezier(.2,.7,.25,1)'});
+  }
+});
+for(const key of tabs)pageObserver.observe(document.getElementById('view-'+key),{attributes:true,attributeFilter:['class']});
+sync();
+const legacy=document.getElementById('mobile-liquid-dock');
+legacy.style.setProperty('display','none','important');
