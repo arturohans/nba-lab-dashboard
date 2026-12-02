@@ -262,11 +262,24 @@ function setCompact(compact){
 }
 
 const workspace=document.getElementById('main-workspace');
+let keepDockOpen=false;
+function resumeCollapse(event){
+  if(!event.composedPath().includes(host)) keepDockOpen=false;
+}
+document.addEventListener('touchmove',resumeCollapse,{capture:true,passive:true});
+document.addEventListener('wheel',resumeCollapse,{capture:true,passive:true});
+document.addEventListener('pointerdown',event=>{
+  if(event.pointerType==='mouse')resumeCollapse(event);
+},true);
+document.addEventListener('keydown',event=>{
+  if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(event.key))resumeCollapse(event);
+},true);
 function watchScroll(scroller,read){
   let last=read(),distance=0;
   scroller.addEventListener('scroll',()=>{
     const y=Math.max(0,read()), delta=y-last;
     last=y;
+    if(keepDockOpen){distance=0;return;}
     if(!delta || !host.getClientRects().length || state.mobileFiltersOpen)return;
     distance=Math.sign(delta)===Math.sign(distance)?distance+delta:delta;
     if(Math.abs(distance)>=18){setCompact(true);distance=0;}
@@ -274,7 +287,15 @@ function watchScroll(scroller,read){
 }
 watchScroll(window,()=>window.scrollY);
 watchScroll(workspace,()=>workspace.scrollTop);
-reopen.addEventListener('click',()=>setCompact(false));
+function expandDock(){
+  keepDockOpen=true;
+  setCompact(false);
+}
+// Handle contact before the browser decides whether the tap stops a fling.
+reopen.addEventListener('pointerdown',event=>{
+  if(event.isPrimary && event.button===0)expandDock();
+});
+reopen.addEventListener('click',expandDock);
 const labels={en:['Home','Duties','Members','Meetings','Waste','Filter'],zh:['首頁','值日','成員','會議','廢棄物','篩選']};
 function sync(){
   const lang=state.lang==='zh'?'zh':'en';
