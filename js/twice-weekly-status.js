@@ -71,7 +71,14 @@ document.getElementById('hdr-subtitle').textContent = I18N[state.lang].hdrSubtit
 
 // Load the dashboard navigation after the main application has initialized.
 function loadDashboardNavigation() {
-  import('./mobile-navigation.js?v=75e9f8417').catch(error => console.error('Mobile navigation initialization failed', error));
+  import('./mobile-navigation.js?v=75e9f8417').catch(error => {
+    const fallback = document.getElementById('mobile-liquid-dock');
+    if (fallback) {
+      fallback.style.removeProperty('display');
+      fallback.style.visibility = 'visible';
+    }
+    console.error('Mobile navigation initialization failed', error);
+  });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadDashboardNavigation, {once:true});
 else loadDashboardNavigation();
