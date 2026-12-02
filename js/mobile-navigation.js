@@ -305,7 +305,6 @@ let pageMotion;
 const pageObserver = new MutationObserver(() => {
   const current = state.activeTab;
   if (current === previous) return;
-  const direction = tabs.indexOf(current) > tabs.indexOf(previous) ? 1 : -1;
   previous = current;
   cancelAnimationFrame(pendingFrame);
   pageMotion?.cancel();
@@ -314,9 +313,9 @@ const pageObserver = new MutationObserver(() => {
   pendingFrame = requestAnimationFrame(() => {
     if (state.activeTab !== current || reduced.matches) return;
     pageMotion = panels.get(current).animate([
-      {opacity: .84, transform: 'translate3d(' + direction * 5 + 'px,0,0)'},
-      {opacity: 1, transform: 'none'}
-    ], {duration: 155, easing: 'cubic-bezier(.2,.75,.3,1)'});
+      {opacity: 0},
+      {opacity: 1}
+    ], {duration: 320, easing: 'ease-in-out'});
   });
 });
 for (const panel of panels.values()) {
