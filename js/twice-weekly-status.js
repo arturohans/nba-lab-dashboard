@@ -66,7 +66,7 @@
 
 // Load the dashboard navigation after the main application has initialized.
 function loadDashboardNavigation() {
-  import('./mobile-navigation.js?v=02d4dcdf8').catch(error => console.error('Mobile navigation initialization failed', error));
+  import('./mobile-navigation.js?v=4df3992d3').catch(error => console.error('Mobile navigation initialization failed', error));
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadDashboardNavigation, {once:true});
 else loadDashboardNavigation();
