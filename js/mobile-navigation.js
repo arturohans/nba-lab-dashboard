@@ -281,8 +281,10 @@ function sync(){
   const i=state.mobileFiltersOpen?5:Math.max(0,tabs.indexOf(state.activeTab));
   buttons.forEach((b,j)=>{
     b.setAttribute('aria-pressed',String(i===j));
-    b.lastElementChild.textContent=labels[lang][j];
-    copy.children[j].lastElementChild.textContent=labels[lang][j];
+    if (b.lastElementChild.textContent !== labels[lang][j]) {
+      b.lastElementChild.textContent=labels[lang][j];
+      copy.children[j].lastElementChild.textContent=labels[lang][j];
+    }
   });
   if(i!==selected){selected=i;moveTo(i*travel);}
   if(dock.classList.contains('compact')){
@@ -296,21 +298,31 @@ observer.observe(document.documentElement,{attributes:true,attributeFilter:['cla
 observer.observe(document.getElementById('controls-bar-section'),{attributes:true,attributeFilter:['class']});
 observer.observe(document.querySelector('.tab-btn[data-tab="home"]'),{subtree:true,childList:true,characterData:true});
 for(const key of tabs)observer.observe(document.getElementById('view-'+key),{attributes:true,attributeFilter:['class']});
-let previous=state.activeTab, animation;
-const pageObserver=new MutationObserver(()=>{
-  const current=state.activeTab;
-  if(current===previous)return;
-  const direction=tabs.indexOf(current)>=tabs.indexOf(previous)?1:-1;
-  previous=current;
-  animation?.cancel();
-  if(!reduced.matches){
-    animation=document.getElementById('view-'+current).animate([
-      {opacity:.45,transform:'translateX('+direction*10+'px)'},
-      {opacity:1,transform:'translateX(0)'}
-    ],{duration:200,easing:'cubic-bezier(.2,.7,.25,1)'});
-  }
+const panels = new Map(tabs.map(key => [key, document.getElementById('view-' + key)]));
+let previous = state.activeTab;
+let pendingFrame = 0;
+let pageMotion;
+const pageObserver = new MutationObserver(() => {
+  const current = state.activeTab;
+  if (current === previous) return;
+  const direction = tabs.indexOf(current) > tabs.indexOf(previous) ? 1 : -1;
+  previous = current;
+  cancelAnimationFrame(pendingFrame);
+  pageMotion?.cancel();
+  if (reduced.matches) return;
+  // switchTab queues its render before this observer runs.
+  pendingFrame = requestAnimationFrame(() => {
+    if (state.activeTab !== current || reduced.matches) return;
+    pageMotion = panels.get(current).animate([
+      {opacity: .84, transform: 'translate3d(' + direction * 5 + 'px,0,0)'},
+      {opacity: 1, transform: 'none'}
+    ], {duration: 155, easing: 'cubic-bezier(.2,.75,.3,1)'});
+  });
 });
-for(const key of tabs)pageObserver.observe(document.getElementById('view-'+key),{attributes:true,attributeFilter:['class']});
+for (const panel of panels.values()) {
+  panel.classList.remove('animate-fade');
+  pageObserver.observe(panel, {attributes: true, attributeFilter: ['class']});
+}
 sync();
 const legacy=document.getElementById('mobile-liquid-dock');
 legacy.style.setProperty('display','none','important');
