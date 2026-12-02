@@ -16,3 +16,8 @@
     grid-column: 1 / -1;
   }
 }
+
+/* Keep the legacy dock out of the first paint while mobile navigation loads. */
+@media (max-width: 639px) {
+  body > #mobile-liquid-dock { visibility: hidden; }
+}
