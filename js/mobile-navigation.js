@@ -399,13 +399,15 @@ headerGlassStyle.textContent=`
  box-shadow:inset 0 1px 2px #ffffff70;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 [role="group"].header-glass-select{position:relative}
 #theme-dropdown-menu.header-glass-select{background-color:#eff9f6d9!important}
-#theme-dropdown-menu.header-glass-select::before{
+#theme-dropdown-menu.header-glass-select::before,
+[role="group"].header-glass-select:has(> #lang-en)::before{
  box-sizing:border-box;border-radius:999px;
  background:linear-gradient(150deg,#ffffff2e,transparent 40%,transparent 74%,#b6eeee1c);
  box-shadow:inset 0 1px 1px #ffffffe0,inset 1px 0 1px #e1ffff80,
    inset -1px -1px 1px #48777665,0 1px 2px #102a341c;
 }
-#theme-dropdown-menu.header-glass-select.dragging{--lift:1.012}
+#theme-dropdown-menu.header-glass-select.dragging,
+[role="group"].header-glass-select.dragging:has(> #lang-en){--lift:1.012}
 #theme-dropdown-menu.header-glass-select>.theme-opt-btn{background:transparent!important;position:relative}
 
 html:is(.dark,.xmas) #theme-dropdown-menu.header-glass-select{background-color:#1c3032d9!important}
