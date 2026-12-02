@@ -432,8 +432,9 @@ function setupHeaderLens(group,vertical,current){
   new ResizeObserver(syncChoice).observe(group);
   group.addEventListener('click',e=>{
     if(suppress && e.isTrusted && e.detail){e.preventDefault();e.stopImmediatePropagation();return;}
-    queueMicrotask(syncChoice);
   },true);
+  // Read the selection after the button's own handler updates the language.
+  group.addEventListener('click',syncChoice);
   const coord=e=>vertical?e.clientY:e.clientX;
   let start;
   group.addEventListener('pointerdown',e=>{
