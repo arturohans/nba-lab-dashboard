@@ -119,7 +119,7 @@ root.innerHTML=`<style>*{box-sizing:border-box}#mobile-liquid-dock{position:abso
   to { transform: scale(1.14,1.32); }
 }
 
-#mobile-liquid-dock{position:fixed;left:max(18px,env(safe-area-inset-left,0px));right:max(18px,env(safe-area-inset-right,0px));margin-inline:auto;transform:none;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:auto;max-width:460px;height:58px;padding:5px}
+#mobile-liquid-dock{position:fixed;left:max(18px,env(safe-area-inset-left,0px));right:max(18px,env(safe-area-inset-right,0px));margin-inline:auto;transform:none;bottom:max(4px, calc(env(safe-area-inset-bottom, 0px) - 6px));width:auto;max-width:460px;height:58px;padding:5px}
 .dock-expanded-layer,.glass-copy{gap:0}
 .liquid-glass-pill,.glass-copy>div{min-width:0;padding:0;flex:1 1 0;flex-direction:column;gap:3px;font:600 clamp(9px,2.45vw,11px)/1.15 system-ui}
 
