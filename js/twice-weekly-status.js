@@ -63,3 +63,10 @@
   renderRosterView = withOccurrenceButtons(renderRosterView, 'duty-grid');
   renderHomeView = withOccurrenceButtons(renderHomeView, 'view-home');
 })();
+
+// Load the dashboard navigation after the main application has initialized.
+function loadDashboardNavigation() {
+  import('./mobile-navigation.js').catch(error => console.error('Mobile navigation initialization failed', error));
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadDashboardNavigation, {once:true});
+else loadDashboardNavigation();
