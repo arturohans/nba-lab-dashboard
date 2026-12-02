@@ -1,3 +1,8 @@
+// Keep the header subtitle to the laboratory name in both languages.
+I18N.en.hdrSubtitle = 'Nanobiomaterials Applications Laboratory';
+I18N.zh.hdrSubtitle = '奈米生醫材料應用實驗室';
+document.getElementById('hdr-subtitle').textContent = I18N[state.lang].hdrSubtitle;
+
 /* Loaded after the dashboard script, before DOMContentLoaded. */
 (() => {
   const twiceWeekly = new Set(['D01', 'D02', 'D08', 'D11']);
