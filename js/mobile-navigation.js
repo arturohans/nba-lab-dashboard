@@ -442,6 +442,18 @@ headerGlassStyle.textContent += `
 .header-glass-select>#lang-en{grid-area:1/1}
 .header-glass-select>#lang-zh{grid-area:1/2}
 `;
+headerGlassStyle.textContent += `
+#app-header [role="group"].header-glass-select:has(> #lang-en){
+  --lang-radius:12px;
+  --lang-inset:3px;
+  padding:var(--lang-inset);
+  border-radius:var(--lang-radius);
+}
+#app-header [role="group"].header-glass-select:has(> #lang-en)::before,
+#app-header .header-glass-select>:is(#lang-en,#lang-zh){
+  border-radius:calc(var(--lang-radius) - var(--lang-inset) - 1px);
+}
+`;
 document.head.append(headerGlassStyle);
 function setupHeaderLens(group,vertical,current){
   const choices=[...group.querySelectorAll('button')];
