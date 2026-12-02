@@ -391,3 +391,80 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
   if(e.isTrusted && e.target.matches('select,input:is([type="checkbox"],[type="radio"],[type="date"])'))pulse();
 });
+
+const headerGlassStyle=document.createElement('style');
+headerGlassStyle.textContent=`
+.header-glass-select{isolation:isolate;touch-action:none;user-select:none;-webkit-user-select:none;
+ background:linear-gradient(140deg,#dbffff33,#659f9b17)!important;
+ box-shadow:inset 0 1px 2px #ffffff70;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+[role="group"].header-glass-select{position:relative}
+#theme-dropdown-menu.header-glass-select{background-color:#eff9f6ed!important}
+html:is(.dark,.xmas) #theme-dropdown-menu.header-glass-select{background-color:#1c3032ed!important}
+.header-glass-select::before{content:'';position:absolute;left:0;top:0;pointer-events:none;
+ width:var(--choice-w);height:var(--choice-h);border-radius:12px;
+ transform:translate(var(--choice-x),var(--choice-y)) scale(var(--lift,1));
+ background:linear-gradient(145deg,#e5ffff65,#57b5ad36 58%,#97d6ce52);
+ box-shadow:inset 1px 1px 2px #ffffffbc,inset -1px -1px 2px #598d9390,0 2px 5px #0e323526;
+ transition:transform .22s ease-out}
+.header-glass-select.dragging{--lift:1.035}
+.header-glass-select.dragging::before{transition:transform 55ms linear}
+#app-header .header-glass-select>button{position:relative;background:transparent!important;box-shadow:none!important}
+@media(prefers-reduced-motion:no-preference){
+ #admin-modal:not(.hidden)>div,#share-modal:not(.hidden)>div{animation:header-dialog-enter 240ms cubic-bezier(.2,.7,.25,1) both}
+ @keyframes header-dialog-enter{from{opacity:0;transform:translateY(-9px) scale(.97)}to{opacity:1;transform:none}}
+}
+@media(prefers-reduced-motion:reduce){.header-glass-select::before{transition:none!important}}
+`;
+document.head.append(headerGlassStyle);
+function setupHeaderLens(group,vertical,current){
+  const choices=[...group.querySelectorAll('button')];
+  let pointer=null, moved=false, suppress=false;
+  group.classList.add('header-glass-select');
+  function draw(choice,pos){
+    if(!choice || !group.offsetWidth)return;
+    const x=choice.offsetLeft,y=choice.offsetTop;
+    group.style.setProperty('--choice-x',(vertical?x:(pos??x))+'px');
+    group.style.setProperty('--choice-y',(vertical?(pos??y):y)+'px');
+    group.style.setProperty('--choice-w',choice.offsetWidth+'px');
+    group.style.setProperty('--choice-h',choice.offsetHeight+'px');
+  }
+  function syncChoice(){if(pointer===null)draw(current(choices));}
+  new ResizeObserver(syncChoice).observe(group);
+  group.addEventListener('click',e=>{
+    if(suppress && e.isTrusted && e.detail){e.preventDefault();e.stopImmediatePropagation();return;}
+    queueMicrotask(syncChoice);
+  },true);
+  const coord=e=>vertical?e.clientY:e.clientX;
+  let start;
+  group.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary || e.button!==0 || !e.target.closest('button'))return;
+    pointer=e.pointerId;start=coord(e);moved=false;suppress=false;
+    group.classList.add('dragging');
+  });
+  function candidate(e){
+    return choices.reduce((best,b)=>{
+      const mid=c=>{const r=c.getBoundingClientRect();return vertical?r.top+r.height/2:r.left+r.width/2};
+      return Math.abs(mid(b)-coord(e))<Math.abs(mid(best)-coord(e))?b:best;
+    });
+  }
+  group.addEventListener('pointermove',e=>{
+    if(pointer!==e.pointerId || (!moved && Math.abs(coord(e)-start)<3))return;
+    moved=true;group.setPointerCapture(pointer);
+    const b=candidate(e),r=group.getBoundingClientRect(),offset=c=>vertical?c.offsetTop:c.offsetLeft;
+    const p=coord(e)-(vertical?r.top+b.offsetHeight/2:r.left+b.offsetWidth/2);
+    draw(b,Math.max(offset(choices[0]),Math.min(offset(choices.at(-1)),p)));
+  });
+  function finish(e){
+    if(pointer!==e.pointerId)return;
+    pointer=null;group.classList.remove('dragging');
+    if(moved && e.type==='pointerup'){
+      suppress=true;candidate(e).click();pulse();
+    }
+    syncChoice();
+  }
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])group.addEventListener(name,finish);
+  group.addEventListener('pointerleave',e=>{if(!moved)finish(e)});
+  syncChoice();
+}
+setupHeaderLens(document.getElementById('lang-en').parentElement,false,choices=>choices[state.lang==='zh'?1:0]);
+setupHeaderLens(document.getElementById('theme-dropdown-menu'),true,choices=>choices.find(b=>b.dataset.themeVal===state.themeMode)||choices[0]);
