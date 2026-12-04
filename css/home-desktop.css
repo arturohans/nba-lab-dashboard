@@ -23,20 +23,18 @@
 }
 
 
-/* Anchor the desktop theme indicator to the selected row as the menu opens. */
-@media (min-width: 640px) {
-  #theme-dropdown-menu.header-glass-select:not(.dragging)::before {
-    content: none;
-  }
-  #theme-dropdown-menu.header-glass-select:not(.dragging) > .theme-opt-btn.is-selected::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    background: linear-gradient(150deg, #ffffff25, transparent 58%);
-    box-shadow: inset 0 1px 1px #ffffffcc, inset 0 0 0 1px #668b892e;
-  }
+/* Keep the resting lens on the checked option at every viewport width. */
+#theme-dropdown-menu.header-glass-select:not(.dragging)::before {
+  content: none;
+}
+#theme-dropdown-menu.header-glass-select:not(.dragging) > .theme-opt-btn.is-selected::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(150deg, #ffffff25, transparent 58%);
+  box-shadow: inset 0 1px 1px #ffffffcc, inset 0 0 0 1px #668b892e;
 }
 @media (min-width: 640px) and (hover: hover) {
   #app-header #theme-dropdown-menu.header-glass-select > .theme-opt-btn:hover,
