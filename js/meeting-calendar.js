@@ -6,7 +6,23 @@ trigger.className = 'px-3 py-2 rounded-lg text-xs font-semibold bg-teal-700 text
 header.after(trigger);
 document.body.insertAdjacentHTML('beforeend', "<dialog id=\"calendar-sync-dialog\" class=\"rounded-2xl p-6 shadow-xl m-auto max-w-sm w-full\"><form method=\"post\" target=\"_blank\" id=\"calendar-sync-form\" class=\"space-y-4\"><h2 class=\"font-bold text-lg\">Sync my meetings</h2><p class=\"text-sm\">Get a personal calendar link and email notifications when your meetings change.</p><input type=\"hidden\" name=\"calendar\" value=\"subscribe\"><label class=\"block\">Lab member<select required name=\"member\" class=\"block w-full rounded border p-2\"></select></label><label class=\"block\">Email<input required type=\"email\" name=\"email\" autocomplete=\"email\" class=\"block w-full rounded border p-2\"></label><div class=\"flex gap-4\"><button type=\"submit\" class=\"rounded bg-teal-700 text-white px-3 py-2\">Email my link</button><button type=\"button\" id=\"close-calendar-sync\">Close</button></div></form></dialog>");
 const style = document.createElement('style');
-style.textContent = "#calendar-sync-dialog{--bg:#102d29;--fg:#f4f6e8;--line:#557668;--accent:#ebd193}\n#calendar-sync-dialog::backdrop{background:#071b2666}\n#calendar-sync-dialog[open]{animation:meeting-sync-in .24s ease-out}\n@keyframes meeting-sync-in{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}\n#calendar-sync-dialog :is(input:not([type=hidden]),select){background:var(--bg);color:var(--fg);border-color:var(--line);border-radius:12px;font-size:16px;margin-top:5px;min-height:44px}\n#calendar-sync-dialog button{min-height:44px;border-radius:12px;padding:8px 14px}\n#calendar-sync-dialog button[type=submit]{background:var(--accent)!important;color:var(--bg)!important}\n@media(max-width:640px){#calendar-sync-dialog{margin:auto auto max(12px,env(safe-area-inset-bottom));background:linear-gradient(150deg,#ffffff22,transparent 55%),color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);box-shadow:inset 0 1px 0 #ffffff60,0 12px 42px #00151c50}}\n@media(prefers-reduced-motion:reduce){#calendar-sync-dialog[open]{animation:none}}\n\n";
+style.textContent = `
+#calendar-sync-dialog { --surface:#fff; --ink:#0f172a; --muted:#475569; --edge:#cbd5e1; --field:#f8fafc; --focus:#0f766e; background:var(--surface); color:var(--ink); border:1px solid var(--edge); width:min(26rem,calc(100% - 28px)); max-height:85dvh; margin:auto; padding:24px; border-radius:20px; box-shadow:0 18px 60px #0f172a38 }
+html.dark #calendar-sync-dialog { --surface:#2b2d31; --ink:#f2f3f5; --muted:#b5bac1; --edge:#51545c; --field:#1e1f22; --focus:#5eead4; color-scheme:dark }
+html.xmas #calendar-sync-dialog { --surface:#173e34; --ink:#f4faed; --muted:#c5ddcd; --edge:#42755c; --field:#102e26; --focus:#86efac }
+#calendar-sync-dialog::backdrop { background:#0f172a70 }
+#calendar-sync-dialog h2 {font-size:1.25rem;line-height:1.3}
+#calendar-sync-dialog p {color:var(--muted)}
+#calendar-sync-dialog label {font-size:.875rem;font-weight:600}
+#calendar-sync-dialog :is(input:not([type=hidden]),select) {background-color:var(--field)!important;color:var(--ink)!important;border:1px solid var(--edge)!important;border-radius:10px;font-size:16px;font-weight:400;margin-top:6px;min-height:44px}
+#calendar-sync-dialog button {min-height:44px;border-radius:10px;padding:8px 16px}
+#close-calendar-sync {color:var(--muted);border:1px solid var(--edge)}
+#calendar-sync-dialog :focus-visible {outline:2px solid var(--focus);outline-offset:2px}
+#calendar-sync-dialog[open] {animation:meeting-sync-in .22s ease-out}
+@keyframes meeting-sync-in {from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@media(max-width:640px){#calendar-sync-dialog{margin:auto auto max(12px,env(safe-area-inset-bottom));background:linear-gradient(145deg,#ffffff18,transparent 55%),color-mix(in srgb,var(--surface) 91%,transparent);-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);box-shadow:inset 0 1px 0 #ffffff40,0 12px 42px #00151c50}}
+@media(prefers-reduced-motion:reduce){#calendar-sync-dialog[open]{animation:none}}
+`;
 document.head.append(style);
 const dialog = document.getElementById('calendar-sync-dialog');
 const form = dialog.querySelector('form');
