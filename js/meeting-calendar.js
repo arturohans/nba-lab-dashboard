@@ -18,10 +18,24 @@ html.xmas #calendar-sync-dialog { --surface:#173e34; --ink:#f4faed; --muted:#c5d
 #calendar-sync-dialog button {min-height:44px;border-radius:10px;padding:8px 16px}
 #close-calendar-sync {color:var(--muted);border:1px solid var(--edge)}
 #calendar-sync-dialog :focus-visible {outline:2px solid var(--focus);outline-offset:2px}
-#calendar-sync-dialog[open] {animation:meeting-sync-in .22s ease-out}
-@keyframes meeting-sync-in {from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:no-preference) {
+  #calendar-sync-dialog {
+    opacity:0; transform:translateY(12px) scale(.985);
+    transition:opacity 180ms ease, transform 210ms cubic-bezier(.2,.75,.25,1),
+      display 210ms allow-discrete, overlay 210ms allow-discrete;
+  }
+  #calendar-sync-dialog[open] {opacity:1;transform:none}
+  #calendar-sync-dialog::backdrop {
+    opacity:0;transition:opacity 180ms ease, display 210ms allow-discrete, overlay 210ms allow-discrete;
+  }
+  #calendar-sync-dialog[open]::backdrop {opacity:1}
+  @starting-style {
+    #calendar-sync-dialog[open] {opacity:0;transform:translateY(12px) scale(.985)}
+    #calendar-sync-dialog[open]::backdrop {opacity:0}
+  }
+}
 @media(max-width:640px){#calendar-sync-dialog{margin:auto auto max(12px,env(safe-area-inset-bottom));background:linear-gradient(145deg,#ffffff18,transparent 55%),color-mix(in srgb,var(--surface) 91%,transparent);-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);box-shadow:inset 0 1px 0 #ffffff40,0 12px 42px #00151c50}}
-@media(prefers-reduced-motion:reduce){#calendar-sync-dialog[open]{animation:none}}
+
 `;
 document.head.append(style);
 const dialog = document.getElementById('calendar-sync-dialog');
