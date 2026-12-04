@@ -82,3 +82,5 @@ function loadDashboardNavigation() {
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadDashboardNavigation, {once:true});
 else loadDashboardNavigation();
+
+import('./meeting-calendar.js').catch(error => console.error('Meeting calendar initialization failed', error));
