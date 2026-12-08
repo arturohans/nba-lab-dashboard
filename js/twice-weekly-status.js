@@ -49,7 +49,7 @@ document.getElementById('hdr-subtitle').textContent = I18N[state.lang].hdrSubtit
           safeSetStorage('nba_lab_statuses', JSON.stringify(state.statuses));
           renderAll();
           showToast(duty.id + ' · ' + (index + 1) + '/2 · ' + translateStatus(pair[index]));
-          pushFullStateToCloud();
+          window.persistDutyMark(getStatusKey(week, duty.id));
         };
         group.append(button);
       });
@@ -84,3 +84,123 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 else loadDashboardNavigation();
 
 import('./meeting-calendar.js').catch(error => console.error('Meeting calendar initialization failed', error));
+
+/* Each duty click commits one mark. Shared edits stay in the administrator's
+   current tab until Save changes succeeds against its original revision. */
+(() => {
+  const originalApply = applyCloudPayload;
+  const fields = 'dutyNotes dutySwaps meetingSwaps roleOverrides customMembers slotDutyOverrides meetingOverrides meetingRuleOverrides meetingHeaderOverrides navLabelOverrides homeAnnouncement monthlyOverrides truckOverrides trashRuleOverrides logoUrl'.split(' ');
+  const lockButton = document.getElementById('btn-admin-lock');
+  const save = document.createElement('button');
+  save.type = 'button';
+  save.className = lockButton.className;
+  lockButton.after(save);
+  const style = document.createElement('style');
+  style.textContent = 'html[data-duty-only] :is([onclick^="toggleDutyNoteEditor"],[onclick^="openSwapModal"],#btn-open-swap,#btn-open-swap-mobile){display:none!important}';
+  document.head.append(style);
+  let token = '', revision = 0, baseline = {}, statusBase = {}, ready = false, saving = false;
+  let queue = Promise.resolve();
+  const label = (en, zh) => state.lang === 'zh' ? zh : en;
+  function refreshControls() {
+    state.isAdmin = Boolean(token);
+    document.documentElement.toggleAttribute('data-duty-only', !token);
+    save.hidden = !token;
+    save.style.display = token ? '' : 'none';
+    save.disabled = saving || !Object.keys(changes()).length;
+    save.textContent = label('Save changes', '儲存變更');
+  }
+  function changes() {
+    const result = {};
+    if (token) for (const key of fields) {
+      if (JSON.stringify(state[key]) !== baseline[key]) result[key] = state[key];
+    }
+    return result;
+  }
+  function remember() {
+    baseline = Object.fromEntries(fields.map(key => [key, JSON.stringify(state[key])]));
+  }
+  async function post(body) {
+    const response = await fetch(DEFAULT_GAS_URL, {method:'POST', redirect:'follow', body:JSON.stringify(body)});
+    const result = await response.json();
+    if (!result.ok) throw Error(result.error || 'Save failed');
+    return result;
+  }
+  async function read() {
+    const r = await fetch(DEFAULT_GAS_URL + '?api=1&t=' + Date.now(), {cache:'no-store'});
+    const data = await r.json();
+    if (data.error) throw Error(data.error);
+    return data;
+  }
+  applyCloudPayload = function(data) {
+    if (!data || data.error || token && Object.keys(changes()).length) return;
+    originalApply(data);
+    revision = data.adminRevision || 0;
+    statusBase = {...(data.statuses || {})};
+    state.statuses = {...statusBase};
+    ready = true;
+    remember();
+    refreshControls();
+  };
+  pullFromGas = function() {
+    return read().then(data => { applyCloudPayload(data); renderAll(); }).catch(e => showToast(e.message));
+  };
+  state.isAdmin = false;
+  safeSetStorage('nba_lab_is_admin','false',true);
+  function sendMark(key) {
+    if (!ready) { showToast(label('Refresh before marking a duty.', '請重新整理後再標記勤務。')); pullFromGas(); return; }
+    const previous = statusBase[key] || null, value = state.statuses[key];
+    statusBase[key] = value;
+    queue = queue.then(() => post({action:'markDuty',key,value,previous})).catch(async error => {
+      showToast(error.message);
+      const data = await read();
+      statusBase = {...(data.statuses || {})}; state.statuses = {...statusBase};
+      safeSetStorage('nba_lab_statuses',JSON.stringify(state.statuses)); renderAll();
+    });
+  }
+  window.persistDutyMark = sendMark;
+  const cycle = cycleDutyStatus;
+  let dutyKey = '';
+  cycleDutyStatus = function(id) {
+    dutyKey = getStatusKey(snapToMonday(state.selectedDate), id);
+    try { cycle(id); } finally { dutyKey = ''; }
+  };
+  pushFullStateToCloud = function() {
+    if (dutyKey) return sendMark(dutyKey);
+    refreshControls();
+    if (token) showToast(label('Draft updated. Click Save changes to publish.', '草稿已更新，請按「儲存變更」發布。'));
+  };
+  lockButton.addEventListener('click', async event => {
+    event.preventDefault(); event.stopImmediatePropagation();
+    try {
+      if (token) {
+        if (Object.keys(changes()).length && !confirm(label('Discard your unsaved edits?', '要捨棄尚未儲存的變更嗎？'))) return;
+        token = ''; location.reload(); return;
+      }
+      const email = prompt(label('Enter your admin email address', '請輸入管理員電子郵件'));
+      if (!email) return;
+      await post({action:'adminCode', email});
+      const code = prompt(label('Enter the code sent to your email', '請輸入寄到您信箱的驗證碼'));
+      if (!code) return;
+      const login = await post({action:'adminLogin',email,code:code.trim()});
+      applyCloudPayload(await read()); token = login.token;
+      refreshControls(); renderAll();
+    } catch (error) { showToast(error.message); }
+  },true);
+  save.addEventListener('click', async () => {
+    if (saving) return;
+    const patch = changes();
+    if (!Object.keys(patch).length) return;
+    const submitted = Object.fromEntries(Object.entries(patch).map(([k,v]) => [k,JSON.stringify(v)]));
+    saving = true; refreshControls();
+    try {
+      const result = await post({action:'adminSave',revision,token,changes:patch});
+      revision = result.revision; Object.assign(baseline,submitted);
+      showToast(label('Changes saved', '變更已儲存'));
+    } catch (error) { showToast(error.message); }
+    finally { saving = false; refreshControls(); }
+  });
+  window.addEventListener('beforeunload', event => {
+    if (Object.keys(changes()).length) { event.preventDefault(); event.returnValue = ''; }
+  });
+  refreshControls();
+})();
