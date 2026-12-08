@@ -169,23 +169,73 @@ import('./meeting-calendar.js').catch(error => console.error('Meeting calendar i
     refreshControls();
     if (token) showToast(label('Draft updated. Click Save changes to publish.', '草稿已更新，請按「儲存變更」發布。'));
   };
-  lockButton.addEventListener('click', async event => {
-    event.preventDefault(); event.stopImmediatePropagation();
+  const pendingKey = 'nba_lab_pending_admin_email';
+  const dialog = document.createElement('dialog');
+  dialog.setAttribute('aria-labelledby','lab-signin-title');
+  dialog.style.cssText = 'margin:auto;width:min(90vw,24rem);padding:1.25rem;border-radius:1rem;color:CanvasText;background:Canvas;box-shadow:0 12px 48px #0005';
+  dialog.innerHTML = '<form style="display:grid;gap:.8rem"><h2 id="lab-signin-title" style="font-weight:bold"></h2><label></label><input required style="padding:.6rem;border:1px solid;border-radius:.5rem;color:inherit;background:transparent;font-size:16px"><p role="status" aria-live="polite"></p><button type="submit" style="padding:.6rem;border-radius:.5rem;background:#126661;color:white"></button><button type="button" data-alternate></button><button type="button" data-close></button></form>';
+  document.body.append(dialog);
+  const form = dialog.querySelector('form'), field = form.querySelector('input');
+  const caption = form.querySelector('label'), message = form.querySelector('[role=status]');
+  const submit = form.querySelector('[type=submit]'), alternate = form.querySelector('[data-alternate]');
+  field.id = 'lab-admin-signin-field'; caption.htmlFor = field.id;
+  let pending = '';
+  try { pending = sessionStorage.getItem(pendingKey) || ''; } catch (_) {}
+  let busy = false;
+  function rememberEmail(email) {
+    pending = email;
+    try { if (email) sessionStorage.setItem(pendingKey,email); else sessionStorage.removeItem(pendingKey); } catch (_) {}
+  }
+  function drawSignIn() {
+    dialog.querySelector('h2').textContent = label('Admin sign-in','管理員登入');
+    caption.textContent = pending ? label('Verification code','驗證碼') : label('Admin email','管理員電子郵件');
+    field.type = pending ? 'text' : 'email';
+    field.autocomplete = pending ? 'one-time-code' : 'email';
+    field.autocapitalize = 'none'; field.spellcheck = false; field.value = '';
+    message.textContent = pending ? label('Enter the code from the email sent to ','請輸入寄至以下信箱的驗證碼：') + pending : '';
+    submit.textContent = pending ? label('Sign in','登入') : label('Send code','寄送驗證碼');
+    alternate.textContent = pending ? label('Request a new code','重新索取驗證碼') : label('I already have a code','我已經有驗證碼');
+    form.querySelector('[data-close]').textContent = label('Close','關閉');
+  }
+  function openSignIn() { drawSignIn(); if (!dialog.open) dialog.showModal(); }
+  form.querySelector('[data-close]').onclick = () => dialog.close();
+  alternate.onclick = () => {
+    if (busy) return;
+    if (pending) {
+      const email = pending; rememberEmail(''); drawSignIn(); field.value = email;
+    } else {
+      if (!field.reportValidity()) return;
+      rememberEmail(field.value.trim()); drawSignIn();
+    }
+    field.focus();
+  };
+  form.onsubmit = async event => {
+    event.preventDefault();
+    if (busy) return;
+    busy = true; submit.disabled = alternate.disabled = true;
     try {
-      if (token) {
-        if (Object.keys(changes()).length && !confirm(label('Discard your unsaved edits?', '要捨棄尚未儲存的變更嗎？'))) return;
-        token = ''; location.reload(); return;
+      if (!pending) {
+        const email = field.value.trim();
+        await post({action:'adminCode',email}); rememberEmail(email); drawSignIn();
+        if (dialog.open) field.focus();
+      } else {
+        const data = await read();
+        const login = await post({action:'adminLogin',email:pending,code:field.value.trim()});
+        applyCloudPayload(data); token = login.token; rememberEmail('');
+        dialog.close(); field.value = ''; refreshControls(); renderAll();
       }
-      const email = prompt(label('Enter your admin email address', '請輸入管理員電子郵件'));
-      if (!email) return;
-      await post({action:'adminCode', email});
-      const code = prompt(label('Enter the code sent to your email', '請輸入寄到您信箱的驗證碼'));
-      if (!code) return;
-      const login = await post({action:'adminLogin',email,code:code.trim()});
-      applyCloudPayload(await read()); token = login.token;
-      refreshControls(); renderAll();
-    } catch (error) { showToast(error.message); }
+    } catch (error) { message.textContent = error.message; }
+    finally { busy = false; submit.disabled = alternate.disabled = false; }
+  };
+  lockButton.addEventListener('click', event => {
+    event.preventDefault(); event.stopImmediatePropagation();
+    if (token) {
+      if (Object.keys(changes()).length && !confirm(label('Discard your unsaved edits?', '要捨棄尚未儲存的變更嗎？'))) return;
+      token = ''; location.reload(); return;
+    }
+    openSignIn();
   },true);
+  if (pending) openSignIn();
   save.addEventListener('click', async () => {
     if (saving) return;
     const patch = changes();
