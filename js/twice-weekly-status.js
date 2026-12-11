@@ -89,14 +89,14 @@ import('./meeting-calendar.js').catch(error => console.error('Meeting calendar i
    current tab until Save changes succeeds against its original revision. */
 (() => {
   const originalApply = applyCloudPayload;
-  const fields = 'dutyNotes dutySwaps meetingSwaps roleOverrides customMembers slotDutyOverrides meetingOverrides meetingRuleOverrides meetingHeaderOverrides navLabelOverrides homeAnnouncement monthlyOverrides truckOverrides trashRuleOverrides logoUrl'.split(' ');
+  const fields = 'dutySwaps meetingSwaps roleOverrides customMembers slotDutyOverrides meetingOverrides meetingRuleOverrides meetingHeaderOverrides navLabelOverrides homeAnnouncement monthlyOverrides truckOverrides trashRuleOverrides logoUrl'.split(' ');
   const lockButton = document.getElementById('btn-admin-lock');
   const save = document.createElement('button');
   save.type = 'button';
   save.className = lockButton.className;
   lockButton.after(save);
   const style = document.createElement('style');
-  style.textContent = 'html[data-duty-only] :is([onclick^="toggleDutyNoteEditor"],[onclick^="openSwapModal"],#btn-open-swap,#btn-open-swap-mobile){display:none!important}';
+  style.textContent = 'html[data-duty-only] :is([onclick^="openSwapModal"],#btn-open-swap,#btn-open-swap-mobile){display:none!important}';
   document.head.append(style);
   let token = '', revision = 0, baseline = {}, statusBase = {}, ready = false, saving = false;
   let queue = Promise.resolve();
@@ -133,7 +133,7 @@ import('./meeting-calendar.js').catch(error => console.error('Meeting calendar i
   }
   applyCloudPayload = function(data) {
     if (!data || data.error || token && Object.keys(changes()).length) return;
-    originalApply(data);
+    originalApply({...data, dutyNotes:data.dutyNotes || {}});
     revision = data.adminRevision || 0;
     statusBase = {...(data.statuses || {})};
     state.statuses = {...statusBase};
@@ -157,6 +157,26 @@ import('./meeting-calendar.js').catch(error => console.error('Meeting calendar i
       safeSetStorage('nba_lab_statuses',JSON.stringify(state.statuses)); renderAll();
     });
   }
+  const readCoverage = getDutyNote;
+  getDutyNote = function(week, id) {
+    return String(readCoverage(week, id)).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  };
+  saveDutyNote = async function(id, text) {
+    if (!ready) {
+      showToast(label('Refresh before saving a coverage note.', '請重新整理後再儲存代理備註。'));
+      return;
+    }
+    const key = getStatusKey(snapToMonday(state.selectedDate), id);
+    const value = text.trim();
+    try {
+      await post({action:'saveCoverageNote', key, value, previous:state.dutyNotes[key] || ''});
+      if (value) state.dutyNotes[key] = value;
+      else delete state.dutyNotes[key];
+      safeSetStorage('nba_lab_duty_notes', JSON.stringify(state.dutyNotes));
+      renderRosterView();
+      showToast(label('Coverage note saved.', '代理備註已儲存。'));
+    } catch (error) { showToast(error.message); }
+  };
   window.persistDutyMark = sendMark;
   const cycle = cycleDutyStatus;
   let dutyKey = '';
