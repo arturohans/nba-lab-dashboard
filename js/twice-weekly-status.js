@@ -345,3 +345,25 @@ import('./meeting-calendar.js').catch(error => console.error('Meeting calendar i
     return weeklyAssignments(shift, monday).filter(group => group.members.some(entry => entry.member.id === member.id)).map(group => group.duty);
   };
 })();
+
+/* Sort directory rows only. Duty calculations keep their original slot order. */
+(() => {
+  const roles = ['Admin', 'Postdoc', 'PhD', "Master's Student", 'Undergraduate Student', 'Intern', 'Research Assistant'];
+  const renderDirectory = renderMatrixView;
+  renderMatrixView = function(...args) {
+    renderDirectory.apply(this, args);
+    const body = document.getElementById('matrix-tbody');
+    const week = snapToMonday(state.selectedDate);
+    const shift = getWeekOffset(week);
+    const members = getActiveMembers().filter(member =>
+      state.selectedDuty === 'ALL' || getDutiesForMember(member, shift, week).some(duty => duty.id === state.selectedDuty)
+    );
+    const rows = Array.from(body.rows);
+    if (rows.length !== members.length) return;
+    const sorted = rows.map((row, index) => {
+      const rank = roles.indexOf(getMemberRole(members[index]));
+      return {row, rank: rank < 0 ? roles.length : rank};
+    }).sort((a, b) => a.rank - b.rank);
+    body.append(...sorted.map(item => item.row));
+  };
+})();
