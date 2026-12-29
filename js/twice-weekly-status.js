@@ -274,3 +274,61 @@ import('./meeting-calendar.js').catch(error => console.error('Meeting calendar i
   });
   refreshControls();
 })();
+
+/* Approved coverage for the week beginning December 28, 2026. Keep stored
+   member profiles and rotation slots intact for historical and future weeks. */
+(() => {
+  const week = '2026-12-28';
+  const departed = new Set(['Abby', 'Melissa', 'Mayfa']);
+  const fullRoster = getActiveMembers;
+  const originalSlots = getActiveSlotNumbers;
+  const originalDuties = getDutiesForMember;
+  const originalOccupants = getMembersForSlot;
+  let renderingWeek = false;
+
+  function weeklyView(render) {
+    return function(...args) {
+      const previous = renderingWeek;
+      renderingWeek = snapToMonday(state.selectedDate) === week;
+      try { return render.apply(this, args); }
+      finally { renderingWeek = previous; }
+    };
+  }
+
+  getActiveMembers = function() {
+    const members = fullRoster();
+    if (!renderingWeek) return members;
+    return members.filter(m => !departed.has(m.en)).map(m =>
+      m.pairedWith ? {...m, pairedWith: m.pairedWith.split(', ').filter(n => !departed.has(n)).join(', ') || null} : m
+    );
+  };
+  getActiveSlotNumbers = function() {
+    const previous = renderingWeek;
+    renderingWeek = false;
+    try { return originalSlots(); }
+    finally { renderingWeek = previous; }
+  };
+  getDutiesForMember = function(member, shift, monday) {
+    const priorWeekPreview = !monday && snapToMonday(state.selectedDate) === '2026-12-21';
+    if (monday === week || priorWeekPreview) {
+      if (departed.has(member.en)) return [];
+      if (member.en === 'Hans') return getBalancedDuties().filter(d => d.id === 'D14');
+    }
+    return originalDuties(member, shift, monday);
+  };
+  getMembersForSlot = function(slot, shift, monday = snapToMonday(state.selectedDate)) {
+    const members = originalOccupants(slot, shift, monday);
+    if (monday !== week) return members;
+    const assigned = members.filter(m => !departed.has(m.en) && m.en !== 'Hans');
+    const balance = getBalancedDuties().find(d => d.id === 'D14');
+    if (balance && slot === balance.slots[0]) {
+      const hans = fullRoster().find(m => m.en === 'Hans');
+      if (hans) assigned.push(hans);
+    }
+    return assigned;
+  };
+  renderMatrixView = weeklyView(renderMatrixView);
+  renderRosterView = weeklyView(renderRosterView);
+  renderHomeView = weeklyView(renderHomeView);
+  renderHeaderAndControls = weeklyView(renderHeaderAndControls);
+})();
