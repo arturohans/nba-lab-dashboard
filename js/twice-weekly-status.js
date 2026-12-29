@@ -275,60 +275,73 @@ import('./meeting-calendar.js').catch(error => console.error('Meeting calendar i
   refreshControls();
 })();
 
-/* Approved coverage for the week beginning December 28, 2026. Keep stored
-   member profiles and rotation slots intact for historical and future weeks. */
+/* Graduations take effect at the start of the December 28 duty week.
+   Keep the historical rotation slots when calculating each week's base roster. */
 (() => {
-  const week = '2026-12-28';
-  const departed = new Set(['Abby', 'Melissa', 'Mayfa']);
-  const fullRoster = getActiveMembers;
-  const originalSlots = getActiveSlotNumbers;
-  const originalDuties = getDutiesForMember;
-  const originalOccupants = getMembersForSlot;
-  let renderingWeek = false;
-
-  function weeklyView(render) {
-    return function(...args) {
-      const previous = renderingWeek;
-      renderingWeek = snapToMonday(state.selectedDate) === week;
-      try { return render.apply(this, args); }
-      finally { renderingWeek = previous; }
-    };
-  }
-
+  const effective = '2026-12-28';
+  const alumni = new Set(['M02','M05','M19']);
+  const allMembers = getActiveMembers;
+  const baseSlots = getActiveSlotNumbers;
+  const baseOccupants = getMembersForSlot;
+  const baseDuties = getDutiesForMember;
+  const saveRoster = saveCustomMembersList;
+  let includeAlumni = false;
   getActiveMembers = function() {
-    const members = fullRoster();
-    if (!renderingWeek) return members;
-    return members.filter(m => !departed.has(m.en)).map(m =>
-      m.pairedWith ? {...m, pairedWith: m.pairedWith.split(', ').filter(n => !departed.has(n)).join(', ') || null} : m
-    );
+    const list = allMembers();
+    if (includeAlumni || snapToMonday(state.selectedDate) < effective) return list;
+    const formerNames = new Set(list.filter(m => alumni.has(m.id)).map(m => m.en));
+    return list.filter(m => !alumni.has(m.id)).map(m => ({
+      ...m, pairedWith: (m.pairedWith || '').split(', ').filter(n => n && !formerNames.has(n)).join(', ') || null
+    }));
   };
   getActiveSlotNumbers = function() {
-    const previous = renderingWeek;
-    renderingWeek = false;
-    try { return originalSlots(); }
-    finally { renderingWeek = previous; }
+    includeAlumni = true;
+    try { return baseSlots(); } finally { includeAlumni = false; }
+  };
+  saveCustomMembersList = function(list) {
+    const stored = state.customMembers?.length ? state.customMembers : MEMBERS;
+    const archived = stored.filter(m => alumni.has(m.id) && !list.some(item => item.id === m.id));
+    saveRoster([...list, ...archived]);
+  };
+
+  function weeklyAssignments(shift, monday) {
+    const duties = getBalancedDuties();
+    const groups = duties.map(duty => ({
+      duty,
+      members: duty.slots.flatMap(slot => baseOccupants(slot, shift, monday)
+        .filter(m => !alumni.has(m.id)).map(member => ({member, slot}))),
+      target: ['D01','D02'].includes(duty.id) ? 3 : 1
+    }));
+    const shared = groups.filter(group => group.target === 3);
+    for (const group of groups) {
+      if (group.duty.id === 'D15') continue;
+      while (group.members.length < group.target) {
+        const donor = shared.find(item => item.members.length > item.target);
+        if (!donor) break;
+        let index = donor.members.length - 1;
+        if (monday === effective && group.duty.id === 'D14') {
+          const hans = donor.members.findIndex(item => item.member.id === 'M13');
+          if (hans >= 0) index = hans;
+        }
+        const [entry] = donor.members.splice(index, 1);
+        entry.slot = group.duty.slots.find(slot => !group.members.some(item => item.slot === slot)) ?? group.duty.slots[0];
+        group.members.push(entry);
+      }
+    }
+    return groups;
+  }
+  getMembersForSlot = function(slot, shift, monday = snapToMonday(state.selectedDate)) {
+    if (monday < effective) return baseOccupants(slot, shift, monday);
+    const group = weeklyAssignments(shift, monday).find(g => g.duty.slots.includes(slot));
+    return group ? group.members.filter(entry => entry.slot === slot).map(entry => entry.member) : [];
   };
   getDutiesForMember = function(member, shift, monday) {
-    const priorWeekPreview = !monday && snapToMonday(state.selectedDate) === '2026-12-21';
-    if (monday === week || priorWeekPreview) {
-      if (departed.has(member.en)) return [];
-      if (member.en === 'Hans') return getBalancedDuties().filter(d => d.id === 'D14');
+    if (!monday) {
+      const next = parseLocalDate(snapToMonday(state.selectedDate));
+      next.setDate(next.getDate() + 7);
+      monday = formatDate(next);
     }
-    return originalDuties(member, shift, monday);
+    if (monday < effective) return baseDuties(member, shift, monday);
+    return weeklyAssignments(shift, monday).filter(group => group.members.some(entry => entry.member.id === member.id)).map(group => group.duty);
   };
-  getMembersForSlot = function(slot, shift, monday = snapToMonday(state.selectedDate)) {
-    const members = originalOccupants(slot, shift, monday);
-    if (monday !== week) return members;
-    const assigned = members.filter(m => !departed.has(m.en) && m.en !== 'Hans');
-    const balance = getBalancedDuties().find(d => d.id === 'D14');
-    if (balance && slot === balance.slots[0]) {
-      const hans = fullRoster().find(m => m.en === 'Hans');
-      if (hans) assigned.push(hans);
-    }
-    return assigned;
-  };
-  renderMatrixView = weeklyView(renderMatrixView);
-  renderRosterView = weeklyView(renderRosterView);
-  renderHomeView = weeklyView(renderHomeView);
-  renderHeaderAndControls = weeklyView(renderHeaderAndControls);
 })();
