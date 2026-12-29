@@ -348,7 +348,7 @@ import('./meeting-calendar.js').catch(error => console.error('Meeting calendar i
 
 /* Sort directory rows only. Duty calculations keep their original slot order. */
 (() => {
-  const roles = ['Admin', 'Postdoc', 'PhD', "Master's Student", 'Undergraduate Student', 'Intern', 'Research Assistant'];
+  const directoryOrder = ["miki","angel","bertha","lingfang","rita","szuhui","yu","natasha","chelwin","monica","yiwen","yisyuan","hans","joanne","tina","yuting","iris","hannah","liana"];
   const renderDirectory = renderMatrixView;
   renderMatrixView = function(...args) {
     renderDirectory.apply(this, args);
@@ -361,8 +361,8 @@ import('./meeting-calendar.js').catch(error => console.error('Meeting calendar i
     const rows = Array.from(body.rows);
     if (rows.length !== members.length) return;
     const sorted = rows.map((row, index) => {
-      const rank = roles.indexOf(getMemberRole(members[index]));
-      return {row, rank: rank < 0 ? roles.length : rank};
+      const rank = directoryOrder.indexOf(String(members[index].en).toLowerCase().replace(/[\s-]+/g, ''));
+      return {row, rank: rank < 0 ? directoryOrder.length : rank};
     }).sort((a, b) => a.rank - b.rank);
     body.append(...sorted.map(item => item.row));
   };
